@@ -88,8 +88,8 @@
 <div class="card glint">
   <div class="logo">Edh<b>Xit</b></div>
   <div class="tag">gerador de key</div>
-  <h1>🔑 Criar Key</h1>
-  <div class="sub">Gera uma key de 6 dígitos pra usar no painel.<br>Manda a key pra quem tu quiser deixar entrar.</div>
+  <h1 style="display:flex;align-items:center;justify-content:center;gap:9px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#ff5c74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l3 3M13.8 9.2l2.2 2.2"/></svg>Criar Key</h1>
+  <div class="sub">Gera uma key de 6 dígitos pra usar no painel.<br>Cada key é de <b>uso único</b> e dura <b>1 hora</b> depois que a pessoa coloca.</div>
 
   <div class="digits" id="digits">
     <div class="d empty">_</div><div class="d empty">_</div><div class="d empty">_</div>
@@ -102,15 +102,15 @@
     <button data-q="10">10 keys</button>
   </div>
 
-  <button class="btn glint" id="genBtn">⚡ Gerar Key</button>
+  <button class="btn glint" id="genBtn">Gerar Key</button>
   <div class="rowBtns">
-    <button class="ghost" id="copyBtn" disabled>📋 COPIAR</button>
-    <button class="ghost" id="txtBtn" disabled>⬇ BAIXAR .TXT</button>
+    <button class="ghost" id="copyBtn" disabled>COPIAR</button>
+    <button class="ghost" id="txtBtn" disabled>BAIXAR .TXT</button>
   </div>
 
   <div class="hist">
     <h2>Keys geradas <button id="clearBtn">limpar</button></h2>
-    <div id="histList"><div class="emptyHist">nenhuma key ainda — aperta em Gerar ⚡</div></div>
+    <div id="histList"><div class="emptyHist">nenhuma key ainda — aperta em Gerar</div></div>
   </div>
 
   <div class="check">
@@ -122,13 +122,13 @@
     <div id="checkMsg"></div>
   </div>
 
-  <div class="foot">a key funciona no <b>EdhXit</b> (html e apk)<br>não manda esse gerador pra quem não pode gerar key 😎</div>
+  <div class="foot">a key funciona no <b>EdhXit</b> (html e apk)<br>não manda esse gerador pra quem não pode gerar key</div>
 </div>
 <div id="toast"></div>
 
 <script>
 "use strict";
-/* Mesmo sistema do painel: 6 dígitos, o último é o verificador. */
+/* Mesmo sistema do painel: 6 dígitos, último é verificador, uso único, 1h após colocar. */
 function checkDigit(d){ return (d[0]*7 + d[1]*3 + d[2]*9 + d[3]*5 + d[4]*11 + 4) % 10; }
 function gerarKey(){
   const d = Array.from({length:5},()=>Math.floor(Math.random()*10));
@@ -164,7 +164,7 @@ function mostrarKey(k){
 function salvar(){ try{ localStorage.setItem("edhxit-keys", JSON.stringify(historico.slice(0,60))); }catch(e){} }
 function renderHist(){
   const box = $("#histList");
-  if(!historico.length){ box.innerHTML = '<div class="emptyHist">nenhuma key ainda — aperta em Gerar ⚡</div>'; return; }
+  if(!historico.length){ box.innerHTML = '<div class="emptyHist">nenhuma key ainda — aperta em Gerar</div>'; return; }
   box.innerHTML = "";
   for(const h of historico.slice(0,15)){
     const div = document.createElement("div"); div.className = "hItem";
@@ -180,10 +180,10 @@ function toast(html){
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"),1900);
 }
 async function copiar(txt){
-  try{ await navigator.clipboard.writeText(txt); toast("Key <b>"+txt+"</b> copiada 📋"); }
+  try{ await navigator.clipboard.writeText(txt); toast("Key <b>"+txt+"</b> copiada"); }
   catch(e){
     const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta);
-    ta.select(); try{ document.execCommand("copy"); toast("Key <b>"+txt+"</b> copiada 📋"); }catch(_){ toast("copia na mão: <b>"+txt+"</b>"); }
+    ta.select(); try{ document.execCommand("copy"); toast("Key <b>"+txt+"</b> copiada"); }catch(_){ toast("copia na mão: <b>"+txt+"</b>"); }
     ta.remove();
   }
 }
@@ -198,7 +198,7 @@ $("#genBtn").addEventListener("click",()=>{
   historico = novas.map(k=>({k,when})).concat(historico);
   salvar(); renderHist(); mostrarKey(novas[0]);
   if(navigator.vibrate) navigator.vibrate(35);
-  toast(qty===1 ? "Key gerada 🔥" : qty+" keys geradas 🔥");
+  toast(qty===1 ? "Key gerada" : qty+" keys geradas");
 });
 $("#copyBtn").addEventListener("click",()=>{ if(ultima) copiar(ultima); });
 $("#txtBtn").addEventListener("click",()=>{
@@ -208,19 +208,19 @@ $("#txtBtn").addEventListener("click",()=>{
   a.href = URL.createObjectURL(new Blob([txt],{type:"text/plain"}));
   a.download = "edhxit-keys.txt"; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  toast("Baixou <b>edhxit-keys.txt</b> ⬇");
+  toast("Baixou <b>edhxit-keys.txt</b>");
 });
 $("#clearBtn").addEventListener("click",()=>{
-  historico = []; salvar(); renderHist(); $("#txtBtn").disabled = true; toast("Histórico limpo 🧹");
+  historico = []; salvar(); renderHist(); $("#txtBtn").disabled = true; toast("Histórico limpo");
 });
 
 const checkInput = $("#checkInput");
 checkInput.addEventListener("input",()=>{ checkInput.value = checkInput.value.replace(/\D/g,"").slice(0,6); $("#checkMsg").textContent=""; });
 function testar(){
   const k = checkInput.value, msg = $("#checkMsg");
-  if(k.length < 6){ msg.style.color="#ffb3bf"; msg.textContent = "Digita os 6 dígitos 👀"; return; }
-  if(keyValida(k)){ msg.style.color="#2ee66b"; msg.textContent = "✅ Key válida — entra no painel!"; }
-  else{ msg.style.color="#ff5c74"; msg.textContent = "❌ Key inválida — não entra."; }
+  if(k.length < 6){ msg.style.color="#ffb3bf"; msg.textContent = "Digita os 6 dígitos"; return; }
+  if(keyValida(k)){ msg.style.color="#2ee66b"; msg.textContent = "Key válida — entra no painel por 1 hora (uso único)."; }
+  else{ msg.style.color="#ff5c74"; msg.textContent = "Key inválida — não entra."; }
 }
 $("#checkBtn").addEventListener("click",testar);
 checkInput.addEventListener("keydown",e=>{ if(e.key==="Enter") testar(); });

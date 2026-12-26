@@ -8,15 +8,15 @@
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif}
   html,body{height:100%;overflow:hidden;background:#050505;color:#fff;user-select:none;-webkit-user-select:none}
   body{background:
-    radial-gradient(700px 420px at 85% -10%,rgba(255,20,55,.28),transparent 60%),
+    radial-gradient(700px 420px at 85% -10%,rgba(255,20,55,.30),transparent 60%),
     radial-gradient(600px 500px at -10% 110%,rgba(255,20,55,.16),transparent 60%),
     linear-gradient(160deg,#0b0b0d,#050505 55%,#0d0507)}
-  /* grade + scanline de fundo */
   body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
     background:linear-gradient(rgba(255,30,60,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,30,60,.05) 1px,transparent 1px);
     background-size:44px 44px;mask-image:radial-gradient(80% 70% at 50% 45%,#000,transparent)}
   body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
     background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.35) 3px 4px)}
+  svg.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .glint{position:relative;overflow:hidden}
   .glint::after{content:"";position:absolute;top:-60%;bottom:-60%;width:45%;left:-70%;pointer-events:none;
     background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);
@@ -26,53 +26,102 @@
     50%{box-shadow:0 0 0 1px rgba(255,80,105,.95),0 0 38px rgba(255,20,55,.75),0 18px 50px rgba(0,0,0,.7)}}
   @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
-  @keyframes popIn{from{opacity:0;transform:scale(.86) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  @keyframes popIn{from{opacity:0;transform:scale(.88) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
   @keyframes fadeOut{to{opacity:0;transform:scale(1.04);visibility:hidden}}
+  @keyframes pulseDot{50%{opacity:.35}}
+  @keyframes crownBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+  .card{background:linear-gradient(165deg,rgba(28,28,32,.93),rgba(8,8,10,.97));
+    border:1px solid rgba(255,30,60,.65);border-radius:22px;backdrop-filter:blur(14px)}
+  .logo{font-weight:900;letter-spacing:1px;line-height:1;font-style:italic}
+  .logo b{color:#ff1e3c;text-shadow:0 0 18px rgba(255,30,60,.85)}
+  .btn{width:100%;padding:15px;border:none;border-radius:14px;cursor:pointer;color:#fff;
+    font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+    background:linear-gradient(120deg,#ff1e3c,#b3001f 60%,#ff1e3c);background-size:200% 100%;
+    box-shadow:0 8px 26px rgba(255,20,55,.45),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .12s,background-position .4s;display:flex;align-items:center;justify-content:center;gap:9px}
+  .btn:active{transform:scale(.97)}
+  .btn:hover{background-position:90% 0}
+  .btn.ghost{background:rgba(255,30,60,.09);border:1px solid rgba(255,30,60,.55);color:#ff8296;box-shadow:none}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(14,14,17,.88);border:1px solid rgba(255,30,60,.5);
+    padding:8px 16px;border-radius:999px;font-size:12px;letter-spacing:2px;color:#ffb3bf;font-weight:700}
+  .dot{width:8px;height:8px;border-radius:50%;background:#2ee66b;box-shadow:0 0 10px #2ee66b;animation:pulseDot 1.4s infinite}
 
   /* ============ TELA DA KEY ============ */
-  #keyScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+  #keyScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20;overflow-y:auto}
   #keyScreen.out{animation:fadeOut .45s ease forwards}
-  .keyCard{width:min(350px,94vw);background:linear-gradient(165deg,rgba(28,28,32,.92),rgba(8,8,10,.96));
-    border:1px solid rgba(255,30,60,.65);border-radius:22px;padding:28px 24px 24px;text-align:center;
-    backdrop-filter:blur(14px);animation:popIn .45s cubic-bezier(.2,1.4,.4,1),pulseGlow 2.6s ease-in-out infinite}
+  .keyCard{width:min(356px,94vw);padding:28px 24px 24px;text-align:center;margin:auto;
+    animation:popIn .45s cubic-bezier(.2,1.4,.4,1),pulseGlow 2.6s ease-in-out infinite}
   .keyCard.shake{animation:shake .5s ease}
-  .logo{font-size:44px;font-weight:900;letter-spacing:1px;line-height:1;font-style:italic}
-  .logo b{color:#ff1e3c;text-shadow:0 0 18px rgba(255,30,60,.85)}
-  .logo span{color:#fff;text-shadow:0 2px 0 rgba(255,30,60,.55)}
+  .keyCard .logo{font-size:46px}
   .tag{margin-top:7px;font-size:11px;letter-spacing:4px;color:#ff8296;text-transform:uppercase}
-  .keyTitle{margin:24px 0 4px;font-size:17px;font-weight:700}
-  .keySub{font-size:12.5px;color:#9a9aa3;margin-bottom:18px}
+  .keyTitle{margin:24px 0 4px;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px}
+  .keyTitle .ic{color:#ff5c74;width:21px;height:21px}
+  .keySub{font-size:12.5px;color:#9a9aa3;margin-bottom:18px;line-height:1.55}
+  .keySub b{color:#ffb3bf}
   .digits{display:flex;gap:8px;justify-content:center}
-  .digits input{width:44px;height:56px;text-align:center;font-size:26px;font-weight:800;color:#fff;
+  .digits input{width:44px;height:57px;text-align:center;font-size:26px;font-weight:800;color:#fff;
     background:#0a0a0c;border:1.5px solid #33333b;border-radius:13px;outline:none;caret-color:#ff1e3c;
     transition:border-color .15s,box-shadow .15s,transform .15s}
   .digits input:focus{border-color:#ff1e3c;box-shadow:0 0 0 3px rgba(255,30,60,.22),0 0 16px rgba(255,30,60,.5);transform:translateY(-2px)}
-  .digits input.filled{border-color:rgba(255,30,60,.8);background:linear-gradient(180deg,#1c0a0f,#0a0a0c)}
+  .digits input.filled{border-color:rgba(255,30,60,.85);background:linear-gradient(180deg,#1c0a0f,#0a0a0c)}
   .digits.ok input{border-color:#2ee66b;box-shadow:0 0 16px rgba(46,230,107,.55)}
-  #keyMsg{min-height:20px;margin:13px 0 4px;font-size:13px;font-weight:600;color:#ff5c74}
+  #keyMsg{min-height:20px;margin:13px 0 4px;font-size:13px;font-weight:700;color:#ff5c74}
   #keyMsg.ok{color:#2ee66b}
-  .btn{width:100%;padding:14px;border:none;border-radius:14px;cursor:pointer;color:#fff;
-    font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
-    background:linear-gradient(120deg,#ff1e3c,#b3001f 60%,#ff1e3c);background-size:200% 100%;
-    box-shadow:0 8px 26px rgba(255,20,55,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s,background-position .4s}
-  .btn:active{transform:scale(.97)}
-  .btn:hover{background-position:90% 0}
-  .keyFoot{margin-top:16px;font-size:11px;color:#6d6d76;letter-spacing:1px}
+  .pasteBtn{margin-top:11px;width:100%}
+  .keyFoot{margin-top:16px;font-size:11px;color:#6d6d76;letter-spacing:1px;line-height:1.7}
   .keyFoot b{color:#ff5c74}
+  .keyRules{display:flex;gap:7px;margin-top:16px}
+  .keyRules div{flex:1;background:rgba(255,255,255,.035);border:1px solid #26262e;border-radius:12px;
+    padding:9px 4px;font-size:10.5px;color:#9a9aa3;line-height:1.45}
+  .keyRules .ic{color:#ff5c74;margin:0 auto 4px;display:block}
+  .keyRules b{color:#fff;display:block;font-size:11.5px}
 
-  /* ============ FUNDO DEPOIS DE ENTRAR ============ */
-  #stage{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:24px}
-  #stage.on{display:flex}
-  #stage .big{font-size:52px;font-weight:900;font-style:italic;animation:floaty 3s ease-in-out infinite}
-  #stage .big b{color:#ff1e3c;text-shadow:0 0 26px rgba(255,30,60,.9)}
-  #stage p{color:#a8a8b2;font-size:14px;max-width:300px;line-height:1.55}
-  #stage p b{color:#ff8296}
-  .statusPill{display:flex;align-items:center;gap:8px;background:rgba(14,14,17,.85);border:1px solid rgba(255,30,60,.5);
-    padding:8px 16px;border-radius:999px;font-size:12px;letter-spacing:2px;color:#ffb3bf}
-  .dot{width:8px;height:8px;border-radius:50%;background:#2ee66b;box-shadow:0 0 10px #2ee66b;animation:pulseDot 1.4s infinite}
-  @keyframes pulseDot{50%{opacity:.35}}
+  /* ============ HOME ============ */
+  #home{position:fixed;inset:0;display:none;overflow-y:auto;z-index:10;padding:26px 18px 110px}
+  #home.on{display:block}
+  .homeWrap{width:min(390px,96vw);margin:0 auto;display:flex;flex-direction:column;gap:13px;animation:popIn .4s ease}
+  .homeHead{text-align:center;padding:8px 0 2px}
+  .homeHead .logo{font-size:50px;animation:floaty 3s ease-in-out infinite}
+  .homeHead .tag{margin-top:6px}
+  .homeHead .pill{margin-top:14px}
+  .infoCard{padding:16px 17px}
+  .infoTop{display:flex;align-items:center;gap:11px}
+  .infoIc{width:40px;height:40px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,30,60,.12);border:1px solid rgba(255,30,60,.55);color:#ff5c74}
+  .infoIc .ic{width:20px;height:20px}
+  .infoTx{flex:1;min-width:0}
+  .infoNm{font-size:15px;font-weight:800}
+  .infoDs{font-size:12px;color:#9a9aa3;margin-top:2px;line-height:1.5}
+  .infoDs b{color:#ffb3bf}
+  .timeBar{height:7px;border-radius:99px;background:#1e1e24;margin-top:13px;overflow:hidden}
+  .timeBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff1e3c,#ff8296);
+    box-shadow:0 0 12px rgba(255,30,60,.8);transition:width 1s linear}
+  .bigTime{font-size:23px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff}
+  .bigTime small{font-size:11px;color:#9a9aa3;letter-spacing:2px;font-weight:700}
+  .okBadge{font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#2ee66b;border:1px solid rgba(46,230,107,.6);
+    background:rgba(46,230,107,.1);padding:5px 10px;border-radius:999px;flex:none}
+  .warnBadge{font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#ffb3bf;border:1px solid rgba(255,30,60,.65);
+    background:rgba(255,30,60,.12);padding:5px 10px;border-radius:999px;flex:none}
+  .infoCard .btn{margin-top:14px;padding:13px}
+  /* premium banner */
+  .premBanner{padding:18px;border-color:rgba(255,190,60,.75);cursor:pointer;position:relative;
+    background:linear-gradient(150deg,rgba(64,38,4,.92),rgba(16,10,4,.97) 55%,rgba(46,6,16,.95));
+    box-shadow:0 0 26px rgba(255,170,30,.28),0 18px 44px rgba(0,0,0,.65)}
+  .premBanner .crown{color:#ffc23d;width:34px;height:34px;animation:crownBob 2.4s ease-in-out infinite;
+    filter:drop-shadow(0 0 10px rgba(255,190,60,.8))}
+  .premTop{display:flex;align-items:center;gap:12px}
+  .premNm{font-size:19px;font-weight:900;letter-spacing:.5px}
+  .premNm span{color:#ffc23d;text-shadow:0 0 14px rgba(255,190,60,.8)}
+  .premDs{font-size:12.5px;color:#d8c9a8;margin-top:3px;line-height:1.5}
+  .premPrice{margin-left:auto;text-align:right;flex:none}
+  .premPrice s{color:#8b7d5f;font-size:13px;display:block}
+  .premPrice b{font-size:27px;color:#ffc23d;text-shadow:0 0 16px rgba(255,190,60,.75);line-height:1.05}
+  .premPrice small{display:block;font-size:10px;color:#d8c9a8;letter-spacing:1.5px}
+  .startBtn{padding:18px;font-size:17px;border-radius:16px}
+  .homeFoot{text-align:center;font-size:11px;color:#6d6d76;letter-spacing:1px;line-height:1.7;padding-bottom:6px}
+  .homeFoot b{color:#ff5c74}
 
-  /* ============ BOTÃO FLUTUANTE ============ */
+  /* ============ BOTÃO FLUTUANTE (prévia no navegador) ============ */
   #fab{position:fixed;right:18px;bottom:96px;width:62px;height:62px;border-radius:50%;z-index:30;display:none;
     align-items:center;justify-content:center;cursor:grab;touch-action:none;
     background:radial-gradient(circle at 32% 28%,#3a3a42,#0a0a0c 68%);
@@ -83,9 +132,9 @@
   #fab:active{cursor:grabbing;transform:scale(.94)}
 
   /* ============ PAINEL ============ */
-  #panel{position:fixed;left:50%;top:50%;width:272px;max-height:min(560px,88vh);z-index:31;display:none;
+  #panel{position:fixed;left:50%;top:50%;width:274px;max-height:min(572px,90vh);z-index:31;display:none;
     transform:translate(-50%,-50%);flex-direction:column;border-radius:19px;overflow:hidden;
-    background:linear-gradient(170deg,rgba(30,30,36,.94),rgba(7,7,9,.97));
+    background:linear-gradient(170deg,rgba(30,30,36,.95),rgba(7,7,9,.97));
     border:1px solid rgba(255,30,60,.8);backdrop-filter:blur(16px);
     box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 34px rgba(255,20,55,.4),0 24px 60px rgba(0,0,0,.8)}
   #panel.open{display:flex;animation:popIn .32s cubic-bezier(.2,1.5,.4,1)}
@@ -102,7 +151,8 @@
   .pVer{font-size:10px;color:#9a9aa3;letter-spacing:2px;margin-top:3px}
   .pVer i{color:#2ee66b;font-style:normal}
   .pClose{margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,30,60,.55);
-    background:rgba(255,30,60,.12);color:#ff8296;font-size:15px;cursor:pointer;flex:none}
+    background:rgba(255,30,60,.12);color:#ff8296;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+  .pClose .ic{width:15px;height:15px}
   .pClose:active{transform:scale(.9)}
   .tabs{display:flex;gap:6px;padding:11px 13px 4px}
   .tab{flex:1;padding:8px 0;text-align:center;font-size:11.5px;font-weight:800;letter-spacing:1.5px;cursor:pointer;
@@ -116,12 +166,17 @@
   .row{display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:7px;border-radius:12px;
     background:rgba(255,255,255,.035);border:1px solid #23232b;transition:border-color .15s,background .15s}
   .row:has(.sw.on){border-color:rgba(255,30,60,.65);background:rgba(255,30,60,.07)}
-  .row .ic{width:30px;height:30px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;
-    background:#121218;border:1px solid #2b2b34}
-  .row .ic svg{width:16px;height:16px;stroke:#ff5c74;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .row .icBox{width:30px;height:30px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    background:#121218;border:1px solid #2b2b34;color:#ff5c74}
+  .row .icBox .ic{width:16px;height:16px}
   .row .tx{flex:1;min-width:0}
-  .row .nm{font-size:13.5px;font-weight:700}
+  .row .nm{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px}
   .row .ds{font-size:10.5px;color:#8b8b95;margin-top:1px}
+  .premTag{font-size:8.5px;font-weight:900;letter-spacing:1px;color:#1a1204;background:linear-gradient(120deg,#ffd76a,#ffab1e);
+    padding:2.5px 6px;border-radius:5px;box-shadow:0 0 10px rgba(255,180,40,.55)}
+  .row.locked{border-color:rgba(255,190,60,.45);cursor:pointer}
+  .row.locked .icBox{color:#ffc23d;border-color:rgba(255,190,60,.5)}
+  .lockIc{color:#ffc23d;width:19px;height:19px;flex:none}
   .sw{width:44px;height:24px;flex:none;border-radius:999px;background:#1c1c22;border:1px solid #33333d;
     position:relative;cursor:pointer;transition:all .2s}
   .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
@@ -140,12 +195,55 @@
   .pFoot .who{flex:1;font-size:10.5px;color:#8b8b95;letter-spacing:1px;line-height:1.5}
   .pFoot .who b{color:#ff8296}
   .miniBtn{padding:8px 13px;border-radius:10px;cursor:pointer;font-size:11px;font-weight:800;letter-spacing:1px;
-    color:#ff8296;background:rgba(255,30,60,.1);border:1px solid rgba(255,30,60,.55)}
+    color:#ff8296;background:rgba(255,30,60,.1);border:1px solid rgba(255,30,60,.55);
+    display:flex;align-items:center;gap:6px}
+  .miniBtn .ic{width:13px;height:13px}
   .miniBtn:active{transform:scale(.94)}
-  #toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:40;opacity:0;pointer-events:none;
-    background:rgba(12,12,15,.94);border:1px solid rgba(255,30,60,.7);color:#fff;font-size:13px;font-weight:700;
+
+  /* ============ PREMIUM ============ */
+  #premModal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+  #premModal.open{display:flex}
+  .premSheet{width:min(420px,100vw);max-height:94vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:24px 22px 26px;
+    background:linear-gradient(170deg,#241806,#0c0803 45%,#14040a);
+    border:1px solid rgba(255,190,60,.8);border-bottom:none;
+    box-shadow:0 -14px 60px rgba(255,170,30,.3);animation:sheetUp .38s cubic-bezier(.2,1.3,.4,1);text-align:center}
+  @keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+  .premSheet .crownBig{color:#ffc23d;width:58px;height:58px;margin:0 auto;animation:crownBob 2.4s ease-in-out infinite;
+    filter:drop-shadow(0 0 18px rgba(255,190,60,.9))}
+  .premSheet h2{font-size:27px;font-weight:900;margin-top:8px;line-height:1.15}
+  .premSheet h2 span{color:#ffc23d;text-shadow:0 0 18px rgba(255,190,60,.8)}
+  .premSheet .sub{font-size:13.5px;color:#d8c9a8;margin-top:7px;line-height:1.6}
+  .offerBar{display:flex;align-items:center;justify-content:center;gap:9px;margin:17px 0 4px;
+    background:rgba(255,30,60,.14);border:1px solid rgba(255,30,60,.65);border-radius:12px;padding:10px;
+    font-size:12.5px;font-weight:800;letter-spacing:1px;color:#ffb3bf}
+  .offerBar .ic{color:#ff5c74}
+  .offerBar b{color:#fff;font-variant-numeric:tabular-nums}
+  .benefits{text-align:left;margin:16px 0 4px;display:flex;flex-direction:column;gap:9px}
+  .benefits div{display:flex;gap:11px;align-items:center;background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,190,60,.35);border-radius:13px;padding:11px 13px;font-size:13.5px}
+  .benefits .ic{color:#ffc23d}
+  .benefits b{display:block;font-size:14px}
+  .benefits small{color:#b8a888;font-size:11.5px}
+  .priceRow{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:19px 0 3px}
+  .priceRow s{color:#8b7d5f;font-size:19px;padding-bottom:7px}
+  .priceRow .price{font-size:52px;font-weight:900;color:#ffc23d;line-height:1;
+    text-shadow:0 0 26px rgba(255,190,60,.8)}
+  .priceRow .per{font-size:11px;color:#d8c9a8;letter-spacing:1.5px;padding-bottom:8px;text-align:left;line-height:1.5}
+  .priceNote{font-size:12px;color:#b8a888;margin-bottom:16px}
+  .priceNote b{color:#ffc23d}
+  .premBtn{background:linear-gradient(120deg,#ffc23d,#ff8a00 60%,#ffc23d);background-size:200% 100%;color:#1a1204;
+    box-shadow:0 10px 32px rgba(255,170,30,.5),inset 0 1px 0 rgba(255,255,255,.6);font-size:16px;padding:17px}
+  .premBtn:hover{background-position:90% 0}
+  .premLater{margin-top:11px;background:none;border:none;color:#8b7d5f;font-size:13px;cursor:pointer;
+    text-decoration:underline;padding:8px}
+  .socialProof{margin-top:13px;font-size:11.5px;color:#8b7d5f;display:flex;align-items:center;justify-content:center;gap:7px}
+  .socialProof .ic{width:15px;height:15px;color:#ffc23d}
+
+  #toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:60;opacity:0;pointer-events:none;
+    background:rgba(12,12,15,.95);border:1px solid rgba(255,30,60,.7);color:#fff;font-size:13px;font-weight:700;
     padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.7),0 0 18px rgba(255,20,55,.35);
-    transition:all .25s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
+    transition:all .25s cubic-bezier(.2,1.4,.4,1);white-space:nowrap;max-width:94vw;text-overflow:ellipsis;overflow:hidden}
   #toast.show{opacity:1;transform:translate(-50%,0)}
   #toast b{color:#ff5c74}
 </style>
@@ -154,45 +252,106 @@
 
 <!-- ===== TELA INICIAL: KEY ===== -->
 <div id="keyScreen">
-  <div class="keyCard glint" id="keyCard">
-    <div class="logo"><span>Edh</span><b>Xit</b></div>
+  <div class="keyCard card glint" id="keyCard">
+    <div class="logo">Edh<b>Xit</b></div>
     <div class="tag">painel premium</div>
-    <div class="keyTitle">🔑 Coloca a Key</div>
-    <div class="keySub">Digite os 6 dígitos da sua key pra entrar</div>
+    <div class="keyTitle"><svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l3 3M13.8 9.2l2.2 2.2"/></svg>Coloca a Key</div>
+    <div class="keySub">Digite ou <b>cola</b> os 6 dígitos da sua key.<br>Ela vale por <b>1 hora</b> e só pode ser usada <b>uma vez</b>.</div>
     <div class="digits" id="digits">
-      <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="dígito 1">
-      <input inputmode="numeric" maxlength="1" aria-label="dígito 2">
-      <input inputmode="numeric" maxlength="1" aria-label="dígito 3">
-      <input inputmode="numeric" maxlength="1" aria-label="dígito 4">
-      <input inputmode="numeric" maxlength="1" aria-label="dígito 5">
-      <input inputmode="numeric" maxlength="1" aria-label="dígito 6">
+      <input inputmode="numeric" autocomplete="one-time-code" aria-label="dígito 1">
+      <input inputmode="numeric" aria-label="dígito 2">
+      <input inputmode="numeric" aria-label="dígito 3">
+      <input inputmode="numeric" aria-label="dígito 4">
+      <input inputmode="numeric" aria-label="dígito 5">
+      <input inputmode="numeric" aria-label="dígito 6">
     </div>
     <div id="keyMsg"></div>
     <button class="btn glint" id="enterBtn">Entrar</button>
-    <div class="keyFoot">sem key? pede pro <b>Edh</b> 😎</div>
+    <button class="btn ghost pasteBtn" id="pasteBtn">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9.5 12h5M9.5 16h5"/></svg>
+      Colar key
+    </button>
+    <div class="keyRules">
+      <div><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><b>1 hora</b>de uso direto</div>
+      <div><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Uso único</b>não repete</div>
+      <div><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.8-3 8.4-7 10-4-1.6-7-5.2-7-10V6l7-3z"/></svg><b>Sem relogar</b>até acabar</div>
+    </div>
+    <div class="keyFoot">sem key? pede pro <b>Edh</b></div>
   </div>
 </div>
 
-<!-- ===== FUNDO ===== -->
-<div id="stage">
-  <div class="statusPill"><span class="dot"></span> KEY ATIVA</div>
-  <div class="big">Edh<b>Xit</b></div>
-  <p>Toque no botão flutuante <b>EX</b> pra abrir o painel.<br>Segura e arrasta ele pra onde quiser.</p>
+<!-- ===== HOME ===== -->
+<div id="home">
+  <div class="homeWrap">
+    <div class="homeHead">
+      <div class="logo">Edh<b>Xit</b></div>
+      <div class="tag">painel premium</div>
+      <div><span class="pill"><span class="dot"></span>KEY ATIVA</span></div>
+    </div>
+
+    <div class="card infoCard glint">
+      <div class="infoTop">
+        <div class="infoIc"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+        <div class="infoTx">
+          <div class="infoNm">Tempo de key restante</div>
+          <div class="infoDs">key <b id="whoKey">••••••</b> — quando acabar, coloca outra</div>
+        </div>
+        <div class="bigTime"><span id="timeLeft">60:00</span><br><small>MIN : SEG</small></div>
+      </div>
+      <div class="timeBar"><i id="timeBarFill" style="width:100%"></i></div>
+    </div>
+
+    <div class="card infoCard" id="overlayCard">
+      <div class="infoTop">
+        <div class="infoIc"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="13" rx="2.5"/><path d="M8 6V5a2.5 2.5 0 0 1 2.5-2.5H18A2.5 2.5 0 0 1 20.5 5v7.5A2.5 2.5 0 0 1 18 15h-2"/></svg></div>
+        <div class="infoTx">
+          <div class="infoNm">Sobrepor outros apps</div>
+          <div class="infoDs" id="overlayDs">Pra o botão <b>EX</b> flutuar por cima do jogo, o Android precisa dessa permissão.</div>
+        </div>
+        <span class="warnBadge" id="overlayBadge">FALTA</span>
+      </div>
+      <button class="btn" id="overlayBtn">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.8-3 8.4-7 10-4-1.6-7-5.2-7-10V6l7-3z"/><path d="M9 11.5l2.2 2.2L15.5 9.5"/></svg>
+        Permitir sobrepor
+      </button>
+    </div>
+
+    <div class="card premBanner glint" id="premBanner">
+      <div class="premTop">
+        <svg class="ic crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 10H4.8L3 8z"/><path d="M5 21h14"/></svg>
+        <div>
+          <div class="premNm">EdhXit <span>PREMIUM</span></div>
+          <div class="premDs">Aimbot, Aim Lock, Só Cabeça e tudo liberado. Sem travar, sem limite.</div>
+        </div>
+        <div class="premPrice"><s>R$ 29,90</s><b>R$ 0,01</b><small>HOJE</small></div>
+      </div>
+    </div>
+
+    <button class="btn glint startBtn" id="startBtn">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+      Iniciar e abrir o jogo
+    </button>
+    <button class="btn ghost" id="previewBtn">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      Ver o painel aqui mesmo
+    </button>
+
+    <div class="homeFoot">o botão <b>EX</b> fica por cima do teu jogo<br>EdhXit v2.0</div>
+  </div>
 </div>
 
-<!-- ===== BOTÃO FLUTUANTE ===== -->
+<!-- ===== BOTÃO FLUTUANTE + PAINEL (prévia) ===== -->
 <div id="fab" class="glint" title="EdhXit">E<b>X</b></div>
 
-<!-- ===== PAINEL ===== -->
 <div id="panel">
   <div class="pHead glint" id="pHead">
     <div class="pTitle">
       <div class="pLogo">E<b>X</b></div>
       <div>
         <div class="pName">Edh<b>Xit</b></div>
-        <div class="pVer">v1.0 • <i>● online</i></div>
+        <div class="pVer">v2.0 • <i>● online</i> • <span id="pTime">60:00</span></div>
       </div>
-      <button class="pClose" id="pClose">✕</button>
+      <button class="pClose" id="pClose" aria-label="fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </div>
   <div class="tabs">
@@ -206,8 +365,49 @@
     <div class="page" id="page-misc"></div>
   </div>
   <div class="pFoot">
-    <div class="who">usuário <b id="whoKey">key ••••••</b><br>EdhXit © 2026</div>
-    <button class="miniBtn" id="lockBtn">🔒 SAIR</button>
+    <div class="who">usuário <b id="whoKey2">key ••••••</b><br>EdhXit © 2026</div>
+    <button class="miniBtn" id="lockBtn">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      SAIR
+    </button>
+  </div>
+</div>
+
+<!-- ===== PREMIUM ===== -->
+<div id="premModal">
+  <div class="premSheet glint">
+    <svg class="ic crownBig" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 10H4.8L3 8z"/><path d="M5 21h14"/></svg>
+    <h2>Libera <span>TUDO</span> por<br>1 centavo</h2>
+    <div class="sub">O plano grátis é só o gostinho. No <b>Premium</b> o painel inteiro abre — e hoje ele tá praticamente de graça.</div>
+
+    <div class="offerBar">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+      OFERTA RELÂMPAGO ACABA EM <b id="offerTimer">04:59</b>
+    </div>
+
+    <div class="benefits">
+      <div><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span><b>Aimbot + Aim Lock + Só Cabeça</b><small>a mira faz o trabalho por ti</small></span></div>
+      <div><svg class="ic" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span><b>ESP completo sem limite</b><small>caixa, linha, vida, distância e nome</small></span></div>
+      <div><svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg><span><b>No Recoil, Velocidade e FPS Boost</b><small>arma firme e jogo liso</small></span></div>
+      <div><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.8-3 8.4-7 10-4-1.6-7-5.2-7-10V6l7-3z"/><path d="M9 11.5l2.2 2.2L15.5 9.5"/></svg><span><b>Atualizações antes de todo mundo</b><small>novidade chega primeiro pra ti</small></span></div>
+    </div>
+
+    <div class="priceRow">
+      <s>R$ 29,90</s>
+      <div class="price">R$ 0,01</div>
+      <div class="per">PAGAMENTO<br>ÚNICO</div>
+    </div>
+    <div class="priceNote">É <b>um centavo</b>. Menos que uma bala. Depois volta pra R$ 29,90.</div>
+
+    <button class="btn glint premBtn" id="premBtn">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 10H4.8L3 8z"/><path d="M5 21h14"/></svg>
+      Obter Premium — R$ 0,01
+    </button>
+    <button class="premLater" id="premLater">agora não, vou ficar no grátis</button>
+    <div class="socialProof">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.4 4.2 1.1 6L12 16.8 6.5 19.6l1.1-6L3.2 9.4l6.1-.8L12 3z"/></svg>
+      quem pegou não volta pro grátis
+    </div>
   </div>
 </div>
 
@@ -215,74 +415,181 @@
 
 <script>
 "use strict";
-/* EdhXit — painel de zuera: os toggles são só visual, nada aqui mexe em jogo nenhum. */
+/* EdhXit v2 — painel de zuera: os toggles são só visual, nada aqui mexe em jogo nenhum.
+   No APK, o botão EX vira overlay de verdade por cima do jogo do dono
+   (com.joaoaquila.freefire3d), que abre ao iniciar. */
 
-/* ===== sistema de key: 6 dígitos, o último é o verificador ===== */
-function checkDigit(d){ // d = array com os 5 primeiros dígitos
-  return (d[0]*7 + d[1]*3 + d[2]*9 + d[3]*5 + d[4]*11 + 4) % 10;
-}
+/* ===== sistema de key: 6 dígitos, último é verificador, uso único, dura 1h ===== */
+const KEY_MS = 60 * 60 * 1000;
+function checkDigit(d){ return (d[0]*7 + d[1]*3 + d[2]*9 + d[3]*5 + d[4]*11 + 4) % 10; }
 function keyValida(k){
   if(!/^\d{6}$/.test(k)) return false;
   const d = k.split("").map(Number);
   return checkDigit(d.slice(0,5)) === d[5];
 }
+function hashKey(k){ let h = 5381; for(const c of k) h = ((h*33) ^ c.charCodeAt(0)) >>> 0; return "k" + h.toString(36); }
+function lerJSON(nome, padrao){ try{ const v = JSON.parse(localStorage.getItem(nome)); return v == null ? padrao : v; }catch(e){ return padrao; } }
+function gravarJSON(nome, v){ try{ localStorage.setItem(nome, JSON.stringify(v)); }catch(e){} }
 
 const $ = s => document.querySelector(s);
 const inputs = [...document.querySelectorAll("#digits input")];
 const keyMsg = $("#keyMsg");
+const native = window.EdhNative || null; // ponte do APK (overlay + abrir o jogo)
 
-inputs.forEach((inp,i)=>{
-  inp.addEventListener("input",()=>{
-    inp.value = inp.value.replace(/\D/g,"").slice(-1);
+/* ===== colar a key inteira de uma vez =====
+   Sem maxlength nas caixinhas: se colar 6 dígitos numa só, distribui pra todas.
+   Vale pra colar do teclado, sugestão da área de transferência e botão Colar. */
+function preencherKey(txt){
+  const digitos = String(txt || "").replace(/\D/g, "").slice(0, 6);
+  if(!digitos) return false;
+  inputs.forEach((inp, i) => {
+    inp.value = digitos[i] || "";
+    inp.classList.toggle("filled", !!inp.value);
+  });
+  keyMsg.textContent = "";
+  inputs[Math.min(digitos.length, 5)].focus();
+  if(digitos.length === 6) tentarEntrar();
+  return true;
+}
+inputs.forEach((inp, i) => {
+  inp.addEventListener("input", () => {
+    const digitos = inp.value.replace(/\D/g, "");
+    if(digitos.length > 1){ preencherKey(digitos); return; } // colou tudo aqui
+    inp.value = digitos;
     inp.classList.toggle("filled", !!inp.value);
     keyMsg.textContent = "";
     if(inp.value && i < 5) inputs[i+1].focus();
-    if(inputs.every(x=>x.value)) tentarEntrar();
+    if(inputs.every(x => x.value)) tentarEntrar();
   });
-  inp.addEventListener("keydown",e=>{
-    if(e.key==="Backspace" && !inp.value && i>0){ inputs[i-1].focus(); inputs[i-1].value=""; inputs[i-1].classList.remove("filled"); }
-    if(e.key==="Enter") tentarEntrar();
+  inp.addEventListener("keydown", e => {
+    if(e.key === "Backspace" && !inp.value && i > 0){
+      inputs[i-1].focus(); inputs[i-1].value = ""; inputs[i-1].classList.remove("filled");
+    }
+    if(e.key === "Enter") tentarEntrar();
   });
-  inp.addEventListener("paste",e=>{
+  inp.addEventListener("paste", e => {
     e.preventDefault();
-    const txt = (e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);
-    txt.split("").forEach((c,j)=>{ if(inputs[j]){ inputs[j].value=c; inputs[j].classList.add("filled"); } });
-    if(txt.length) inputs[Math.min(txt.length,5)].focus();
-    if(txt.length===6) tentarEntrar();
+    preencherKey((e.clipboardData || window.clipboardData).getData("text"));
   });
 });
-$("#enterBtn").addEventListener("click",tentarEntrar);
+$("#pasteBtn").addEventListener("click", async () => {
+  try{
+    const txt = await navigator.clipboard.readText();
+    if(!preencherKey(txt)) toast("Nada copiado pra colar");
+  }catch(e){
+    inputs[0].focus();
+    toast("Segura numa caixinha e toca em <b>Colar</b>");
+  }
+});
+$("#enterBtn").addEventListener("click", tentarEntrar);
 
+let sessao = lerJSON("edhxit-sessao", null);       // {expira, mascara}
+let usadas = lerJSON("edhxit-keys-usadas", []);    // hashes das keys já usadas
 let entrando = false;
+
+function erroKey(msg){
+  keyMsg.className = ""; keyMsg.textContent = msg;
+  const card = $("#keyCard");
+  card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  if(navigator.vibrate) navigator.vibrate(120);
+  inputs.forEach(x => { x.value = ""; x.classList.remove("filled"); });
+  setTimeout(() => inputs[0].focus(), 60);
+}
 function tentarEntrar(){
   if(entrando) return;
-  const k = inputs.map(x=>x.value).join("");
-  if(k.length < 6){ keyMsg.textContent = "Faltam dígitos aí 👀"; inputs[k.length].focus(); return; }
-  if(!keyValida(k)){
-    keyMsg.textContent = "❌ Key inválida!";
-    const card = $("#keyCard");
-    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-    if(navigator.vibrate) navigator.vibrate(120);
-    inputs.forEach(x=>{ x.value=""; x.classList.remove("filled"); });
-    setTimeout(()=>inputs[0].focus(),60);
+  const k = inputs.map(x => x.value).join("");
+  if(k.length < 6){ keyMsg.textContent = "Faltam dígitos aí"; inputs[k.length].focus(); return; }
+  if(!keyValida(k)){ erroKey("Key inválida! Confere os dígitos."); return; }
+  if(usadas.includes(hashKey(k))){ erroKey("Essa key já foi usada. Pede outra pro Edh."); return; }
+  entrando = true;
+  usadas.push(hashKey(k)); gravarJSON("edhxit-keys-usadas", usadas.slice(-200));
+  sessao = { expira: Date.now() + KEY_MS, mascara: k.slice(0,2) + "••••" };
+  gravarJSON("edhxit-sessao", sessao);
+  $("#digits").classList.add("ok");
+  keyMsg.className = "ok"; keyMsg.textContent = "Key aceita! Vale por 1 hora.";
+  if(navigator.vibrate) navigator.vibrate([40,60,40]);
+  setTimeout(() => abrirHome(true), 650);
+}
+function sessaoValida(){ return sessao && sessao.expira > Date.now(); }
+
+function abrirHome(comAviso){
+  $("#whoKey").textContent = sessao.mascara;
+  $("#whoKey2").textContent = "key " + sessao.mascara;
+  $("#keyScreen").classList.add("out");
+  setTimeout(() => { $("#keyScreen").style.display = "none"; }, 480);
+  $("#home").classList.add("on");
+  atualizarOverlayCard();
+  tickTempo();
+  if(comAviso) toast("Bem-vindo ao <b>EdhXit</b> — key de 1 hora rodando");
+}
+function fecharSessao(motivo){
+  sessao = null; gravarJSON("edhxit-sessao", null);
+  location.reload();
+  if(motivo) sessionStorage.setItem("edhxit-aviso", motivo);
+}
+
+/* ===== contagem da key ===== */
+function fmtTempo(ms){
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function tickTempo(){
+  if(!sessao) return;
+  const resta = sessao.expira - Date.now();
+  if(resta <= 0){ fecharSessao("Sua key de 1 hora acabou. Coloca outra pra continuar."); return; }
+  $("#timeLeft").textContent = fmtTempo(resta);
+  $("#pTime").textContent = fmtTempo(resta);
+  $("#timeBarFill").style.width = (resta / KEY_MS * 100) + "%";
+}
+setInterval(tickTempo, 1000);
+
+/* ===== permissão de sobrepor + iniciar (APK) ===== */
+function atualizarOverlayCard(){
+  const badge = $("#overlayBadge"), btn = $("#overlayBtn"), ds = $("#overlayDs");
+  if(!native){
+    badge.textContent = "SÓ NO APK"; badge.className = "warnBadge";
+    ds.innerHTML = "No navegador o painel abre aqui mesmo. Pra flutuar <b>por cima do jogo</b>, usa o APK do EdhXit.";
+    btn.innerHTML = "Entendi — ver o painel aqui";
     return;
   }
-  entrando = true;
-  $("#digits").classList.add("ok");
-  keyMsg.className = "ok"; keyMsg.textContent = "✅ Key aceita! Entrando...";
-  $("#whoKey").textContent = "key " + k.slice(0,2) + "••••";
-  if(navigator.vibrate) navigator.vibrate([40,60,40]);
-  setTimeout(()=>{
-    $("#keyScreen").classList.add("out");
-    $("#stage").classList.add("on");
-    $("#fab").classList.add("on");
-    toast("Bem-vindo ao <b>EdhXit</b> 🔥");
-    setTimeout(()=>{ $("#keyScreen").style.display="none"; },500);
-  },650);
+  if(native.hasOverlay()){
+    badge.textContent = "PERMITIDO"; badge.className = "okBadge";
+    ds.innerHTML = "Pronto: o botão <b>EX</b> vai flutuar por cima do teu jogo.";
+    btn.style.display = "none";
+  }else{
+    badge.textContent = "FALTA"; badge.className = "warnBadge";
+    ds.innerHTML = "Pra o botão <b>EX</b> flutuar por cima do jogo, o Android precisa dessa permissão.";
+    btn.style.display = "";
+  }
 }
-setTimeout(()=>inputs[0].focus(),350);
+$("#overlayBtn").addEventListener("click", () => {
+  if(!native){ mostrarPrevia(); return; }
+  native.requestOverlay();
+  toast("Ativa <b>Permitir sobrepor</b> e volta pra cá");
+});
+document.addEventListener("visibilitychange", () => { if(!document.hidden) atualizarOverlayCard(); });
+addEventListener("focus", atualizarOverlayCard);
 
-/* ===== painel: toggles e sliders (só visual) ===== */
+$("#startBtn").addEventListener("click", () => {
+  if(!sessaoValida()){ fecharSessao("Sua key acabou. Coloca outra."); return; }
+  if(!native){ mostrarPrevia(); toast("No APK isso abre o jogo com o <b>EX</b> por cima"); return; }
+  const r = native.startHack();
+  if(r === "sem-permissao"){
+    toast("Falta permitir <b>sobrepor outros apps</b>");
+    native.requestOverlay();
+  }else if(r === "sem-jogo"){
+    toast("Overlay ligado, mas não achei o jogo instalado");
+  }else{
+    toast("Abrindo o jogo com o <b>EdhXit</b> por cima");
+  }
+});
+function mostrarPrevia(){
+  $("#fab").classList.add("on");
+  $("#panel").classList.add("open");
+}
+$("#previewBtn").addEventListener("click", mostrarPrevia);
+
+/* ===== painel: toggles, sliders e premium ===== */
 const ICONS = {
   mira:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   trava:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -293,15 +600,16 @@ const ICONS = {
   dist:'<path d="M4 18L18 4M4 18h6M4 18v-6M18 4h-6M18 4v6"/>',
   nome:'<path d="M4 7V5h16v2M12 5v14M9 19h6"/>',
   recoil:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
-  vel:'<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>',
+  vel:'<path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/>',
   fps:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>',
-  ghost:'<path d="M6 20V10a6 6 0 0 1 12 0v10l-3-2.4L12 20l-3-2.4L6 20z"/><circle cx="9.5" cy="10" r=".6"/><circle cx="14.5" cy="10" r=".6"/>'
+  ghost:'<path d="M6 20V10a6 6 0 0 1 12 0v10l-3-2.4L12 20l-3-2.4L6 20z"/><circle cx="9.5" cy="10" r=".6"/><circle cx="14.5" cy="10" r=".6"/>',
+  cadeado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/>'
 };
 const PAGES = {
   aim:[
-    {t:"sw",ic:"mira",nm:"Aimbot",ds:"mira gruda sozinha"},
-    {t:"sw",ic:"trava",nm:"Aim Lock",ds:"trava no alvo"},
-    {t:"sw",ic:"cabeca",nm:"Só Cabeça",ds:"prioridade no HS"},
+    {t:"sw",ic:"mira",nm:"Aimbot",ds:"mira gruda sozinha",prem:true},
+    {t:"sw",ic:"trava",nm:"Aim Lock",ds:"trava no alvo",prem:true},
+    {t:"sw",ic:"cabeca",nm:"Só Cabeça",ds:"prioridade no HS",prem:true},
     {t:"sl",nm:"FOV da Mira",min:10,max:360,val:120,un:"°"},
     {t:"sl",nm:"Suavidade",min:0,max:100,val:35,un:"%"}
   ],
@@ -310,92 +618,126 @@ const PAGES = {
     {t:"sw",ic:"linha",nm:"ESP Linha",ds:"linha até o player"},
     {t:"sw",ic:"vida",nm:"ESP Vida",ds:"barra de vida"},
     {t:"sw",ic:"dist",nm:"ESP Distância",ds:"metros até o alvo"},
-    {t:"sw",ic:"nome",nm:"ESP Nome",ds:"nick do player"},
+    {t:"sw",ic:"nome",nm:"ESP Nome",ds:"nick do player",prem:true},
     {t:"sl",nm:"Alcance do ESP",min:50,max:500,val:300,un:"m"}
   ],
   misc:[
-    {t:"sw",ic:"recoil",nm:"No Recoil",ds:"arma sem tremer"},
-    {t:"sw",ic:"vel",nm:"Velocidade",ds:"corre mais rápido"},
+    {t:"sw",ic:"recoil",nm:"No Recoil",ds:"arma sem tremer",prem:true},
+    {t:"sw",ic:"vel",nm:"Velocidade",ds:"corre mais rápido",prem:true},
     {t:"sw",ic:"fps",nm:"FPS Boost",ds:"120 fps liso"},
-    {t:"sw",ic:"ghost",nm:"Modo Fantasma",ds:"ninguém te vê"},
+    {t:"sw",ic:"ghost",nm:"Modo Fantasma",ds:"ninguém te vê",prem:true},
     {t:"sl",nm:"Velocidade do Jogo",min:1,max:10,val:3,un:"x"}
   ]
 };
-for(const [page,items] of Object.entries(PAGES)){
-  const box = $("#page-"+page);
+for(const [page, items] of Object.entries(PAGES)){
+  const box = $("#page-" + page);
   for(const it of items){
-    if(it.t==="sw"){
-      const row = document.createElement("div"); row.className="row";
-      row.innerHTML = `<div class="ic"><svg viewBox="0 0 24 24">${ICONS[it.ic]}</svg></div>
-        <div class="tx"><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>
-        <div class="sw" role="switch" aria-checked="false"></div>`;
-      const sw = row.querySelector(".sw");
-      sw.addEventListener("click",()=>{
-        sw.classList.toggle("on");
-        sw.setAttribute("aria-checked", sw.classList.contains("on"));
-        if(navigator.vibrate) navigator.vibrate(18);
-        toast(`<b>${it.nm}</b> ${sw.classList.contains("on") ? "ativado ✅" : "desativado"}`);
-      });
+    if(it.t === "sw"){
+      const row = document.createElement("div");
+      row.className = "row" + (it.prem ? " locked" : "");
+      row.innerHTML = `<div class="icBox"><svg class="ic" viewBox="0 0 24 24">${ICONS[it.ic]}</svg></div>
+        <div class="tx"><div class="nm">${it.nm}${it.prem ? '<span class="premTag">PREMIUM</span>' : ""}</div>
+        <div class="ds">${it.ds}</div></div>
+        ${it.prem
+          ? `<svg class="ic lockIc" viewBox="0 0 24 24">${ICONS.cadeado}</svg>`
+          : '<div class="sw" role="switch" aria-checked="false"></div>'}`;
+      if(it.prem){
+        row.addEventListener("click", abrirPremium);
+      }else{
+        const sw = row.querySelector(".sw");
+        sw.addEventListener("click", () => {
+          sw.classList.toggle("on");
+          sw.setAttribute("aria-checked", sw.classList.contains("on"));
+          if(navigator.vibrate) navigator.vibrate(18);
+          toast(`<b>${it.nm}</b> ${sw.classList.contains("on") ? "ativado" : "desativado"}`);
+        });
+      }
       box.appendChild(row);
     }else{
-      const row = document.createElement("div"); row.className="sliderRow";
+      const row = document.createElement("div"); row.className = "sliderRow";
       row.innerHTML = `<div class="top"><span>${it.nm}</span><span class="val">${it.val}${it.un}</span></div>
         <input type="range" min="${it.min}" max="${it.max}" value="${it.val}">`;
       const rg = row.querySelector("input"), val = row.querySelector(".val");
-      const paint = ()=> rg.style.setProperty("--p", ((rg.value-it.min)/(it.max-it.min)*100)+"%");
-      rg.addEventListener("input",()=>{ val.textContent = rg.value + it.un; paint(); });
+      const paint = () => rg.style.setProperty("--p", ((rg.value - it.min) / (it.max - it.min) * 100) + "%");
+      rg.addEventListener("input", () => { val.textContent = rg.value + it.un; paint(); });
       paint();
       box.appendChild(row);
     }
   }
 }
-document.querySelectorAll(".tab").forEach(tab=>{
-  tab.addEventListener("click",()=>{
-    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("sel",t===tab));
-    document.querySelectorAll(".page").forEach(p=>p.classList.toggle("sel",p.id==="page-"+tab.dataset.page));
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("sel", t === tab));
+    document.querySelectorAll(".page").forEach(p => p.classList.toggle("sel", p.id === "page-" + tab.dataset.page));
   });
 });
 
-/* ===== abrir/fechar + arrastar botão e painel ===== */
+/* ===== premium ===== */
+let ofertaFim = 0, ofertaTimerId = null;
+function abrirPremium(){
+  $("#premModal").classList.add("open");
+  ofertaFim = Date.now() + 5 * 60 * 1000;
+  clearInterval(ofertaTimerId);
+  const tick = () => {
+    const resta = ofertaFim - Date.now();
+    $("#offerTimer").textContent = resta > 0 ? fmtTempo(resta) : "00:00";
+    if(resta <= 0) clearInterval(ofertaTimerId);
+  };
+  tick(); ofertaTimerId = setInterval(tick, 1000);
+}
+function fecharPremium(){ $("#premModal").classList.remove("open"); clearInterval(ofertaTimerId); }
+$("#premBanner").addEventListener("click", abrirPremium);
+$("#premLater").addEventListener("click", fecharPremium);
+$("#premModal").addEventListener("click", e => { if(e.target.id === "premModal") fecharPremium(); });
+$("#premBtn").addEventListener("click", async () => {
+  const msg = "Quero o EdhXit PREMIUM por R$ 0,01";
+  try{ await navigator.clipboard.writeText(msg); }catch(e){}
+  toast("Mensagem copiada — manda pro <b>Edh</b> e garante o teu");
+  fecharPremium();
+});
+
+/* ===== arrastar botão e painel da prévia ===== */
 const fab = $("#fab"), panel = $("#panel");
 let toastTimer;
 function toast(html){
   const t = $("#toast"); t.innerHTML = html; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"),1900);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
 }
 function drag(el, handle, onTap){
-  let sx,sy,ox,oy,moved=false,down=false;
-  handle.addEventListener("pointerdown",e=>{
+  let sx, sy, ox, oy, moved = false, down = false;
+  handle.addEventListener("pointerdown", e => {
     if(e.target.closest(".pClose")) return;
-    down=true; moved=false; sx=e.clientX; sy=e.clientY;
-    const r = el.getBoundingClientRect(); ox=r.left; oy=r.top;
-    el.style.left=ox+"px"; el.style.top=oy+"px"; el.style.right="auto"; el.style.bottom="auto";
-    el.style.transform="none";
+    down = true; moved = false; sx = e.clientX; sy = e.clientY;
+    const r = el.getBoundingClientRect(); ox = r.left; oy = r.top;
+    el.style.left = ox + "px"; el.style.top = oy + "px"; el.style.right = "auto"; el.style.bottom = "auto";
+    el.style.transform = "none";
     handle.setPointerCapture(e.pointerId);
   });
-  handle.addEventListener("pointermove",e=>{
+  handle.addEventListener("pointermove", e => {
     if(!down) return;
-    const dx=e.clientX-sx, dy=e.clientY-sy;
-    if(Math.abs(dx)+Math.abs(dy) > 7) moved=true;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if(Math.abs(dx) + Math.abs(dy) > 7) moved = true;
     if(!moved) return;
-    const w=el.offsetWidth, h=el.offsetHeight;
-    el.style.left = Math.max(4,Math.min(innerWidth-w-4,ox+dx))+"px";
-    el.style.top  = Math.max(4,Math.min(innerHeight-h-4,oy+dy))+"px";
+    el.style.left = Math.max(4, Math.min(innerWidth - el.offsetWidth - 4, ox + dx)) + "px";
+    el.style.top = Math.max(4, Math.min(innerHeight - el.offsetHeight - 4, oy + dy)) + "px";
   });
-  handle.addEventListener("pointerup",()=>{ down=false; if(!moved && onTap) onTap(); });
-  handle.addEventListener("pointercancel",()=>{ down=false; });
+  handle.addEventListener("pointerup", () => { down = false; if(!moved && onTap) onTap(); });
+  handle.addEventListener("pointercancel", () => { down = false; });
 }
-drag(fab, fab, ()=> panel.classList.toggle("open"));
+drag(fab, fab, () => panel.classList.toggle("open"));
 drag(panel, $("#pHead"), null);
-$("#pClose").addEventListener("click",()=>panel.classList.remove("open"));
-$("#lockBtn").addEventListener("click",()=>location.reload());
-addEventListener("resize",()=>{
-  for(const el of [fab,panel]){
-    const r = el.getBoundingClientRect();
-    if(r.right > innerWidth) el.style.left = Math.max(4,innerWidth-el.offsetWidth-4)+"px";
-    if(r.bottom > innerHeight) el.style.top = Math.max(4,innerHeight-el.offsetHeight-4)+"px";
-  }
-});
+$("#pClose").addEventListener("click", () => panel.classList.remove("open"));
+$("#lockBtn").addEventListener("click", () => fecharSessao(null));
+
+/* ===== abertura: key ainda valendo entra direto ===== */
+const aviso = sessionStorage.getItem("edhxit-aviso");
+if(aviso){ sessionStorage.removeItem("edhxit-aviso"); keyMsg.textContent = aviso; }
+if(sessaoValida()){
+  abrirHome(false);
+}else{
+  if(sessao){ sessao = null; gravarJSON("edhxit-sessao", null); }
+  setTimeout(() => inputs[0].focus(), 350);
+}
 </script>
 </body>
 </html>

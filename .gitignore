@@ -4,3 +4,7 @@ keystore-pass.txt
 # build
 build/
 *.idsig
+# payload cifrado e chave gerada no build
+app/src/main/assets/p.bin
+app/src/main/assets/www/
+app/src/main/java/com/starplay/edhxit/P.java
