@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>EdhXit</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif}
+  html,body{height:100%;overflow:hidden;background:#050505;color:#fff;user-select:none;-webkit-user-select:none}
+  body{background:
+    radial-gradient(700px 420px at 85% -10%,rgba(255,20,55,.28),transparent 60%),
+    radial-gradient(600px 500px at -10% 110%,rgba(255,20,55,.16),transparent 60%),
+    linear-gradient(160deg,#0b0b0d,#050505 55%,#0d0507)}
+  /* grade + scanline de fundo */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background:linear-gradient(rgba(255,30,60,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,30,60,.05) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(80% 70% at 50% 45%,#000,transparent)}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+    background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.35) 3px 4px)}
+  .glint{position:relative;overflow:hidden}
+  .glint::after{content:"";position:absolute;top:-60%;bottom:-60%;width:45%;left:-70%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);
+    animation:sweep 3.4s ease-in-out infinite}
+  @keyframes sweep{0%,55%{left:-70%}85%,100%{left:130%}}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 1px rgba(255,30,60,.75),0 0 22px rgba(255,20,55,.45),0 18px 50px rgba(0,0,0,.7)}
+    50%{box-shadow:0 0 0 1px rgba(255,80,105,.95),0 0 38px rgba(255,20,55,.75),0 18px 50px rgba(0,0,0,.7)}}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+  @keyframes popIn{from{opacity:0;transform:scale(.86) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  @keyframes fadeOut{to{opacity:0;transform:scale(1.04);visibility:hidden}}
+
+  /* ============ TELA DA KEY ============ */
+  #keyScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+  #keyScreen.out{animation:fadeOut .45s ease forwards}
+  .keyCard{width:min(350px,94vw);background:linear-gradient(165deg,rgba(28,28,32,.92),rgba(8,8,10,.96));
+    border:1px solid rgba(255,30,60,.65);border-radius:22px;padding:28px 24px 24px;text-align:center;
+    backdrop-filter:blur(14px);animation:popIn .45s cubic-bezier(.2,1.4,.4,1),pulseGlow 2.6s ease-in-out infinite}
+  .keyCard.shake{animation:shake .5s ease}
+  .logo{font-size:44px;font-weight:900;letter-spacing:1px;line-height:1;font-style:italic}
+  .logo b{color:#ff1e3c;text-shadow:0 0 18px rgba(255,30,60,.85)}
+  .logo span{color:#fff;text-shadow:0 2px 0 rgba(255,30,60,.55)}
+  .tag{margin-top:7px;font-size:11px;letter-spacing:4px;color:#ff8296;text-transform:uppercase}
+  .keyTitle{margin:24px 0 4px;font-size:17px;font-weight:700}
+  .keySub{font-size:12.5px;color:#9a9aa3;margin-bottom:18px}
+  .digits{display:flex;gap:8px;justify-content:center}
+  .digits input{width:44px;height:56px;text-align:center;font-size:26px;font-weight:800;color:#fff;
+    background:#0a0a0c;border:1.5px solid #33333b;border-radius:13px;outline:none;caret-color:#ff1e3c;
+    transition:border-color .15s,box-shadow .15s,transform .15s}
+  .digits input:focus{border-color:#ff1e3c;box-shadow:0 0 0 3px rgba(255,30,60,.22),0 0 16px rgba(255,30,60,.5);transform:translateY(-2px)}
+  .digits input.filled{border-color:rgba(255,30,60,.8);background:linear-gradient(180deg,#1c0a0f,#0a0a0c)}
+  .digits.ok input{border-color:#2ee66b;box-shadow:0 0 16px rgba(46,230,107,.55)}
+  #keyMsg{min-height:20px;margin:13px 0 4px;font-size:13px;font-weight:600;color:#ff5c74}
+  #keyMsg.ok{color:#2ee66b}
+  .btn{width:100%;padding:14px;border:none;border-radius:14px;cursor:pointer;color:#fff;
+    font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+    background:linear-gradient(120deg,#ff1e3c,#b3001f 60%,#ff1e3c);background-size:200% 100%;
+    box-shadow:0 8px 26px rgba(255,20,55,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s,background-position .4s}
+  .btn:active{transform:scale(.97)}
+  .btn:hover{background-position:90% 0}
+  .keyFoot{margin-top:16px;font-size:11px;color:#6d6d76;letter-spacing:1px}
+  .keyFoot b{color:#ff5c74}
+
+  /* ============ FUNDO DEPOIS DE ENTRAR ============ */
+  #stage{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:24px}
+  #stage.on{display:flex}
+  #stage .big{font-size:52px;font-weight:900;font-style:italic;animation:floaty 3s ease-in-out infinite}
+  #stage .big b{color:#ff1e3c;text-shadow:0 0 26px rgba(255,30,60,.9)}
+  #stage p{color:#a8a8b2;font-size:14px;max-width:300px;line-height:1.55}
+  #stage p b{color:#ff8296}
+  .statusPill{display:flex;align-items:center;gap:8px;background:rgba(14,14,17,.85);border:1px solid rgba(255,30,60,.5);
+    padding:8px 16px;border-radius:999px;font-size:12px;letter-spacing:2px;color:#ffb3bf}
+  .dot{width:8px;height:8px;border-radius:50%;background:#2ee66b;box-shadow:0 0 10px #2ee66b;animation:pulseDot 1.4s infinite}
+  @keyframes pulseDot{50%{opacity:.35}}
+
+  /* ============ BOTÃO FLUTUANTE ============ */
+  #fab{position:fixed;right:18px;bottom:96px;width:62px;height:62px;border-radius:50%;z-index:30;display:none;
+    align-items:center;justify-content:center;cursor:grab;touch-action:none;
+    background:radial-gradient(circle at 32% 28%,#3a3a42,#0a0a0c 68%);
+    border:2px solid #ff1e3c;color:#fff;font-weight:900;font-style:italic;font-size:19px;
+    animation:pulseGlow 2.2s ease-in-out infinite}
+  #fab.on{display:flex}
+  #fab b{color:#ff1e3c}
+  #fab:active{cursor:grabbing;transform:scale(.94)}
+
+  /* ============ PAINEL ============ */
+  #panel{position:fixed;left:50%;top:50%;width:272px;max-height:min(560px,88vh);z-index:31;display:none;
+    transform:translate(-50%,-50%);flex-direction:column;border-radius:19px;overflow:hidden;
+    background:linear-gradient(170deg,rgba(30,30,36,.94),rgba(7,7,9,.97));
+    border:1px solid rgba(255,30,60,.8);backdrop-filter:blur(16px);
+    box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 34px rgba(255,20,55,.4),0 24px 60px rgba(0,0,0,.8)}
+  #panel.open{display:flex;animation:popIn .32s cubic-bezier(.2,1.5,.4,1)}
+  .pHead{padding:13px 15px 11px;cursor:grab;touch-action:none;border-bottom:1px solid rgba(255,30,60,.35);
+    background:linear-gradient(120deg,rgba(255,30,60,.22),transparent 55%)}
+  .pHead:active{cursor:grabbing}
+  .pTitle{display:flex;align-items:center;gap:9px}
+  .pLogo{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;
+    background:radial-gradient(circle at 32% 28%,#3d3d46,#0a0a0c 70%);border:1.5px solid #ff1e3c;
+    font-weight:900;font-style:italic;font-size:13px;box-shadow:0 0 14px rgba(255,30,60,.55)}
+  .pLogo b{color:#ff1e3c}
+  .pName{font-size:19px;font-weight:900;font-style:italic;line-height:1}
+  .pName b{color:#ff1e3c;text-shadow:0 0 12px rgba(255,30,60,.8)}
+  .pVer{font-size:10px;color:#9a9aa3;letter-spacing:2px;margin-top:3px}
+  .pVer i{color:#2ee66b;font-style:normal}
+  .pClose{margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,30,60,.55);
+    background:rgba(255,30,60,.12);color:#ff8296;font-size:15px;cursor:pointer;flex:none}
+  .pClose:active{transform:scale(.9)}
+  .tabs{display:flex;gap:6px;padding:11px 13px 4px}
+  .tab{flex:1;padding:8px 0;text-align:center;font-size:11.5px;font-weight:800;letter-spacing:1.5px;cursor:pointer;
+    color:#9a9aa3;background:#101014;border:1px solid #26262e;border-radius:10px;transition:all .15s}
+  .tab.sel{color:#fff;background:linear-gradient(120deg,#ff1e3c,#a8001c);border-color:#ff5c74;
+    box-shadow:0 4px 16px rgba(255,20,55,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+  .pBody{padding:10px 13px 6px;overflow-y:auto;scrollbar-width:none}
+  .pBody::-webkit-scrollbar{display:none}
+  .page{display:none}
+  .page.sel{display:block;animation:popIn .25s ease}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:7px;border-radius:12px;
+    background:rgba(255,255,255,.035);border:1px solid #23232b;transition:border-color .15s,background .15s}
+  .row:has(.sw.on){border-color:rgba(255,30,60,.65);background:rgba(255,30,60,.07)}
+  .row .ic{width:30px;height:30px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    background:#121218;border:1px solid #2b2b34}
+  .row .ic svg{width:16px;height:16px;stroke:#ff5c74;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .row .tx{flex:1;min-width:0}
+  .row .nm{font-size:13.5px;font-weight:700}
+  .row .ds{font-size:10.5px;color:#8b8b95;margin-top:1px}
+  .sw{width:44px;height:24px;flex:none;border-radius:999px;background:#1c1c22;border:1px solid #33333d;
+    position:relative;cursor:pointer;transition:all .2s}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+    background:linear-gradient(180deg,#e8e8ee,#9a9aa5);transition:all .2s cubic-bezier(.2,1.4,.4,1)}
+  .sw.on{background:linear-gradient(120deg,#ff1e3c,#a8001c);border-color:#ff5c74;box-shadow:0 0 14px rgba(255,20,55,.6)}
+  .sw.on::after{left:22px;background:#fff}
+  .sliderRow{padding:11px;margin-bottom:7px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid #23232b}
+  .sliderRow .top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:9px}
+  .sliderRow .val{color:#ff5c74;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;outline:none;
+    background:linear-gradient(90deg,#ff1e3c var(--p,50%),#26262e var(--p,50%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%,#fff,#ffb3bf 45%,#ff1e3c);border:2px solid #fff;
+    box-shadow:0 0 12px rgba(255,30,60,.8)}
+  .pFoot{padding:10px 13px 13px;border-top:1px solid rgba(255,30,60,.3);display:flex;gap:8px;align-items:center}
+  .pFoot .who{flex:1;font-size:10.5px;color:#8b8b95;letter-spacing:1px;line-height:1.5}
+  .pFoot .who b{color:#ff8296}
+  .miniBtn{padding:8px 13px;border-radius:10px;cursor:pointer;font-size:11px;font-weight:800;letter-spacing:1px;
+    color:#ff8296;background:rgba(255,30,60,.1);border:1px solid rgba(255,30,60,.55)}
+  .miniBtn:active{transform:scale(.94)}
+  #toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:40;opacity:0;pointer-events:none;
+    background:rgba(12,12,15,.94);border:1px solid rgba(255,30,60,.7);color:#fff;font-size:13px;font-weight:700;
+    padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.7),0 0 18px rgba(255,20,55,.35);
+    transition:all .25s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast b{color:#ff5c74}
+</style>
+</head>
+<body>
+
+<!-- ===== TELA INICIAL: KEY ===== -->
+<div id="keyScreen">
+  <div class="keyCard glint" id="keyCard">
+    <div class="logo"><span>Edh</span><b>Xit</b></div>
+    <div class="tag">painel premium</div>
+    <div class="keyTitle">🔑 Coloca a Key</div>
+    <div class="keySub">Digite os 6 dígitos da sua key pra entrar</div>
+    <div class="digits" id="digits">
+      <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="dígito 1">
+      <input inputmode="numeric" maxlength="1" aria-label="dígito 2">
+      <input inputmode="numeric" maxlength="1" aria-label="dígito 3">
+      <input inputmode="numeric" maxlength="1" aria-label="dígito 4">
+      <input inputmode="numeric" maxlength="1" aria-label="dígito 5">
+      <input inputmode="numeric" maxlength="1" aria-label="dígito 6">
+    </div>
+    <div id="keyMsg"></div>
+    <button class="btn glint" id="enterBtn">Entrar</button>
+    <div class="keyFoot">sem key? pede pro <b>Edh</b> 😎</div>
+  </div>
+</div>
+
+<!-- ===== FUNDO ===== -->
+<div id="stage">
+  <div class="statusPill"><span class="dot"></span> KEY ATIVA</div>
+  <div class="big">Edh<b>Xit</b></div>
+  <p>Toque no botão flutuante <b>EX</b> pra abrir o painel.<br>Segura e arrasta ele pra onde quiser.</p>
+</div>
+
+<!-- ===== BOTÃO FLUTUANTE ===== -->
+<div id="fab" class="glint" title="EdhXit">E<b>X</b></div>
+
+<!-- ===== PAINEL ===== -->
+<div id="panel">
+  <div class="pHead glint" id="pHead">
+    <div class="pTitle">
+      <div class="pLogo">E<b>X</b></div>
+      <div>
+        <div class="pName">Edh<b>Xit</b></div>
+        <div class="pVer">v1.0 • <i>● online</i></div>
+      </div>
+      <button class="pClose" id="pClose">✕</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab sel" data-page="aim">AIM</div>
+    <div class="tab" data-page="esp">ESP</div>
+    <div class="tab" data-page="misc">MISC</div>
+  </div>
+  <div class="pBody">
+    <div class="page sel" id="page-aim"></div>
+    <div class="page" id="page-esp"></div>
+    <div class="page" id="page-misc"></div>
+  </div>
+  <div class="pFoot">
+    <div class="who">usuário <b id="whoKey">key ••••••</b><br>EdhXit © 2026</div>
+    <button class="miniBtn" id="lockBtn">🔒 SAIR</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* EdhXit — painel de zuera: os toggles são só visual, nada aqui mexe em jogo nenhum. */
+
+/* ===== sistema de key: 6 dígitos, o último é o verificador ===== */
+function checkDigit(d){ // d = array com os 5 primeiros dígitos
+  return (d[0]*7 + d[1]*3 + d[2]*9 + d[3]*5 + d[4]*11 + 4) % 10;
+}
+function keyValida(k){
+  if(!/^\d{6}$/.test(k)) return false;
+  const d = k.split("").map(Number);
+  return checkDigit(d.slice(0,5)) === d[5];
+}
+
+const $ = s => document.querySelector(s);
+const inputs = [...document.querySelectorAll("#digits input")];
+const keyMsg = $("#keyMsg");
+
+inputs.forEach((inp,i)=>{
+  inp.addEventListener("input",()=>{
+    inp.value = inp.value.replace(/\D/g,"").slice(-1);
+    inp.classList.toggle("filled", !!inp.value);
+    keyMsg.textContent = "";
+    if(inp.value && i < 5) inputs[i+1].focus();
+    if(inputs.every(x=>x.value)) tentarEntrar();
+  });
+  inp.addEventListener("keydown",e=>{
+    if(e.key==="Backspace" && !inp.value && i>0){ inputs[i-1].focus(); inputs[i-1].value=""; inputs[i-1].classList.remove("filled"); }
+    if(e.key==="Enter") tentarEntrar();
+  });
+  inp.addEventListener("paste",e=>{
+    e.preventDefault();
+    const txt = (e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);
+    txt.split("").forEach((c,j)=>{ if(inputs[j]){ inputs[j].value=c; inputs[j].classList.add("filled"); } });
+    if(txt.length) inputs[Math.min(txt.length,5)].focus();
+    if(txt.length===6) tentarEntrar();
+  });
+});
+$("#enterBtn").addEventListener("click",tentarEntrar);
+
+let entrando = false;
+function tentarEntrar(){
+  if(entrando) return;
+  const k = inputs.map(x=>x.value).join("");
+  if(k.length < 6){ keyMsg.textContent = "Faltam dígitos aí 👀"; inputs[k.length].focus(); return; }
+  if(!keyValida(k)){
+    keyMsg.textContent = "❌ Key inválida!";
+    const card = $("#keyCard");
+    card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    if(navigator.vibrate) navigator.vibrate(120);
+    inputs.forEach(x=>{ x.value=""; x.classList.remove("filled"); });
+    setTimeout(()=>inputs[0].focus(),60);
+    return;
+  }
+  entrando = true;
+  $("#digits").classList.add("ok");
+  keyMsg.className = "ok"; keyMsg.textContent = "✅ Key aceita! Entrando...";
+  $("#whoKey").textContent = "key " + k.slice(0,2) + "••••";
+  if(navigator.vibrate) navigator.vibrate([40,60,40]);
+  setTimeout(()=>{
+    $("#keyScreen").classList.add("out");
+    $("#stage").classList.add("on");
+    $("#fab").classList.add("on");
+    toast("Bem-vindo ao <b>EdhXit</b> 🔥");
+    setTimeout(()=>{ $("#keyScreen").style.display="none"; },500);
+  },650);
+}
+setTimeout(()=>inputs[0].focus(),350);
+
+/* ===== painel: toggles e sliders (só visual) ===== */
+const ICONS = {
+  mira:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  trava:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  cabeca:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+  caixa:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 4v16"/>',
+  linha:'<path d="M12 21L5 5M12 21l7-16M12 21V8"/>',
+  vida:'<path d="M12 20s-7-4.3-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.7-9 9-9 9z"/>',
+  dist:'<path d="M4 18L18 4M4 18h6M4 18v-6M18 4h-6M18 4v6"/>',
+  nome:'<path d="M4 7V5h16v2M12 5v14M9 19h6"/>',
+  recoil:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  vel:'<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>',
+  fps:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>',
+  ghost:'<path d="M6 20V10a6 6 0 0 1 12 0v10l-3-2.4L12 20l-3-2.4L6 20z"/><circle cx="9.5" cy="10" r=".6"/><circle cx="14.5" cy="10" r=".6"/>'
+};
+const PAGES = {
+  aim:[
+    {t:"sw",ic:"mira",nm:"Aimbot",ds:"mira gruda sozinha"},
+    {t:"sw",ic:"trava",nm:"Aim Lock",ds:"trava no alvo"},
+    {t:"sw",ic:"cabeca",nm:"Só Cabeça",ds:"prioridade no HS"},
+    {t:"sl",nm:"FOV da Mira",min:10,max:360,val:120,un:"°"},
+    {t:"sl",nm:"Suavidade",min:0,max:100,val:35,un:"%"}
+  ],
+  esp:[
+    {t:"sw",ic:"caixa",nm:"ESP Caixa",ds:"caixa em volta do player"},
+    {t:"sw",ic:"linha",nm:"ESP Linha",ds:"linha até o player"},
+    {t:"sw",ic:"vida",nm:"ESP Vida",ds:"barra de vida"},
+    {t:"sw",ic:"dist",nm:"ESP Distância",ds:"metros até o alvo"},
+    {t:"sw",ic:"nome",nm:"ESP Nome",ds:"nick do player"},
+    {t:"sl",nm:"Alcance do ESP",min:50,max:500,val:300,un:"m"}
+  ],
+  misc:[
+    {t:"sw",ic:"recoil",nm:"No Recoil",ds:"arma sem tremer"},
+    {t:"sw",ic:"vel",nm:"Velocidade",ds:"corre mais rápido"},
+    {t:"sw",ic:"fps",nm:"FPS Boost",ds:"120 fps liso"},
+    {t:"sw",ic:"ghost",nm:"Modo Fantasma",ds:"ninguém te vê"},
+    {t:"sl",nm:"Velocidade do Jogo",min:1,max:10,val:3,un:"x"}
+  ]
+};
+for(const [page,items] of Object.entries(PAGES)){
+  const box = $("#page-"+page);
+  for(const it of items){
+    if(it.t==="sw"){
+      const row = document.createElement("div"); row.className="row";
+      row.innerHTML = `<div class="ic"><svg viewBox="0 0 24 24">${ICONS[it.ic]}</svg></div>
+        <div class="tx"><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>
+        <div class="sw" role="switch" aria-checked="false"></div>`;
+      const sw = row.querySelector(".sw");
+      sw.addEventListener("click",()=>{
+        sw.classList.toggle("on");
+        sw.setAttribute("aria-checked", sw.classList.contains("on"));
+        if(navigator.vibrate) navigator.vibrate(18);
+        toast(`<b>${it.nm}</b> ${sw.classList.contains("on") ? "ativado ✅" : "desativado"}`);
+      });
+      box.appendChild(row);
+    }else{
+      const row = document.createElement("div"); row.className="sliderRow";
+      row.innerHTML = `<div class="top"><span>${it.nm}</span><span class="val">${it.val}${it.un}</span></div>
+        <input type="range" min="${it.min}" max="${it.max}" value="${it.val}">`;
+      const rg = row.querySelector("input"), val = row.querySelector(".val");
+      const paint = ()=> rg.style.setProperty("--p", ((rg.value-it.min)/(it.max-it.min)*100)+"%");
+      rg.addEventListener("input",()=>{ val.textContent = rg.value + it.un; paint(); });
+      paint();
+      box.appendChild(row);
+    }
+  }
+}
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("sel",t===tab));
+    document.querySelectorAll(".page").forEach(p=>p.classList.toggle("sel",p.id==="page-"+tab.dataset.page));
+  });
+});
+
+/* ===== abrir/fechar + arrastar botão e painel ===== */
+const fab = $("#fab"), panel = $("#panel");
+let toastTimer;
+function toast(html){
+  const t = $("#toast"); t.innerHTML = html; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"),1900);
+}
+function drag(el, handle, onTap){
+  let sx,sy,ox,oy,moved=false,down=false;
+  handle.addEventListener("pointerdown",e=>{
+    if(e.target.closest(".pClose")) return;
+    down=true; moved=false; sx=e.clientX; sy=e.clientY;
+    const r = el.getBoundingClientRect(); ox=r.left; oy=r.top;
+    el.style.left=ox+"px"; el.style.top=oy+"px"; el.style.right="auto"; el.style.bottom="auto";
+    el.style.transform="none";
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener("pointermove",e=>{
+    if(!down) return;
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    if(Math.abs(dx)+Math.abs(dy) > 7) moved=true;
+    if(!moved) return;
+    const w=el.offsetWidth, h=el.offsetHeight;
+    el.style.left = Math.max(4,Math.min(innerWidth-w-4,ox+dx))+"px";
+    el.style.top  = Math.max(4,Math.min(innerHeight-h-4,oy+dy))+"px";
+  });
+  handle.addEventListener("pointerup",()=>{ down=false; if(!moved && onTap) onTap(); });
+  handle.addEventListener("pointercancel",()=>{ down=false; });
+}
+drag(fab, fab, ()=> panel.classList.toggle("open"));
+drag(panel, $("#pHead"), null);
+$("#pClose").addEventListener("click",()=>panel.classList.remove("open"));
+$("#lockBtn").addEventListener("click",()=>location.reload());
+addEventListener("resize",()=>{
+  for(const el of [fab,panel]){
+    const r = el.getBoundingClientRect();
+    if(r.right > innerWidth) el.style.left = Math.max(4,innerWidth-el.offsetWidth-4)+"px";
+    if(r.bottom > innerHeight) el.style.top = Math.max(4,innerHeight-el.offsetHeight-4)+"px";
+  }
+});
+</script>
+</body>
+</html>

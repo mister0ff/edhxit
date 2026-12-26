@@ -1,0 +1,6 @@
+# assinatura do APK — nunca subir
+*.keystore
+keystore-pass.txt
+# build
+build/
+*.idsig

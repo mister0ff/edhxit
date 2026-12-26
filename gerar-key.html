@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>EdhXit — Gerar Key</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif}
+  html,body{min-height:100%;background:#050505;color:#fff}
+  body{background:
+    radial-gradient(700px 420px at 85% -10%,rgba(255,20,55,.28),transparent 60%),
+    radial-gradient(600px 500px at -10% 110%,rgba(255,20,55,.16),transparent 60%),
+    linear-gradient(160deg,#0b0b0d,#050505 55%,#0d0507);
+    display:flex;align-items:flex-start;justify-content:center;padding:26px 16px 40px}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background:linear-gradient(rgba(255,30,60,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,30,60,.05) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(80% 70% at 50% 40%,#000,transparent)}
+  .glint{position:relative;overflow:hidden}
+  .glint::after{content:"";position:absolute;top:-60%;bottom:-60%;width:45%;left:-70%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);
+    animation:sweep 3.4s ease-in-out infinite}
+  @keyframes sweep{0%,55%{left:-70%}85%,100%{left:130%}}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 1px rgba(255,30,60,.75),0 0 22px rgba(255,20,55,.45),0 18px 50px rgba(0,0,0,.7)}
+    50%{box-shadow:0 0 0 1px rgba(255,80,105,.95),0 0 38px rgba(255,20,55,.75),0 18px 50px rgba(0,0,0,.7)}}
+  @keyframes popIn{from{opacity:0;transform:scale(.9) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  @keyframes digitPop{0%{transform:scale(.4) rotateX(80deg);opacity:0}100%{transform:scale(1) rotateX(0);opacity:1}}
+  .card{width:min(380px,96vw);background:linear-gradient(165deg,rgba(28,28,32,.93),rgba(8,8,10,.97));
+    border:1px solid rgba(255,30,60,.65);border-radius:22px;padding:26px 22px 22px;text-align:center;
+    backdrop-filter:blur(14px);animation:popIn .45s cubic-bezier(.2,1.4,.4,1),pulseGlow 2.6s ease-in-out infinite}
+  .logo{font-size:40px;font-weight:900;font-style:italic;line-height:1}
+  .logo b{color:#ff1e3c;text-shadow:0 0 18px rgba(255,30,60,.85)}
+  .tag{margin-top:6px;font-size:11px;letter-spacing:4px;color:#ff8296;text-transform:uppercase}
+  h1{margin:22px 0 4px;font-size:17px}
+  .sub{font-size:12.5px;color:#9a9aa3;margin-bottom:18px;line-height:1.5}
+  .digits{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
+  .digits .d{width:46px;height:58px;display:flex;align-items:center;justify-content:center;
+    font-size:28px;font-weight:900;color:#fff;background:linear-gradient(180deg,#1c0a0f,#0a0a0c);
+    border:1.5px solid rgba(255,30,60,.8);border-radius:13px;
+    box-shadow:0 0 14px rgba(255,30,60,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+  .digits .d.pop{animation:digitPop .45s cubic-bezier(.2,1.5,.4,1) both}
+  .digits .d.empty{color:#4a4a54;border-color:#2b2b34;background:#0a0a0c;box-shadow:none}
+  .btn{width:100%;padding:14px;border:none;border-radius:14px;cursor:pointer;color:#fff;margin-top:14px;
+    font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+    background:linear-gradient(120deg,#ff1e3c,#b3001f 60%,#ff1e3c);background-size:200% 100%;
+    box-shadow:0 8px 26px rgba(255,20,55,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s,background-position .4s}
+  .btn:active{transform:scale(.97)}
+  .btn:hover{background-position:90% 0}
+  .rowBtns{display:flex;gap:8px}
+  .ghost{flex:1;padding:11px;border-radius:12px;cursor:pointer;font-size:12.5px;font-weight:800;letter-spacing:1px;
+    color:#ff8296;background:rgba(255,30,60,.09);border:1px solid rgba(255,30,60,.55);margin-top:14px}
+  .ghost:active{transform:scale(.96)}
+  .ghost:disabled{opacity:.35;cursor:default}
+  .qty{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:12.5px;color:#9a9aa3}
+  .qty button{padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:800;font-size:12.5px;
+    color:#9a9aa3;background:#101014;border:1px solid #26262e}
+  .qty button.sel{color:#fff;background:linear-gradient(120deg,#ff1e3c,#a8001c);border-color:#ff5c74;
+    box-shadow:0 4px 14px rgba(255,20,55,.5)}
+  .hist{margin-top:20px;text-align:left}
+  .hist h2{font-size:11px;letter-spacing:3px;color:#ff8296;text-transform:uppercase;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+  .hist h2 button{background:none;border:none;color:#6d6d76;font-size:11px;cursor:pointer;letter-spacing:1px}
+  .hItem{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:7px;border-radius:12px;
+    background:rgba(255,255,255,.035);border:1px solid #23232b;animation:popIn .3s ease}
+  .hItem .k{font-size:19px;font-weight:900;letter-spacing:5px;font-variant-numeric:tabular-nums}
+  .hItem .when{flex:1;font-size:10.5px;color:#8b8b95}
+  .hItem button{padding:7px 12px;border-radius:9px;cursor:pointer;font-size:11px;font-weight:800;
+    color:#ff8296;background:rgba(255,30,60,.1);border:1px solid rgba(255,30,60,.5)}
+  .emptyHist{font-size:12.5px;color:#6d6d76;text-align:center;padding:8px 0 2px}
+  .check{margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,30,60,.3)}
+  .check h2{font-size:11px;letter-spacing:3px;color:#ff8296;text-transform:uppercase;margin-bottom:10px}
+  .checkRow{display:flex;gap:8px}
+  .checkRow input{flex:1;min-width:0;padding:12px;text-align:center;font-size:19px;font-weight:800;letter-spacing:6px;
+    color:#fff;background:#0a0a0c;border:1.5px solid #33333b;border-radius:12px;outline:none;caret-color:#ff1e3c}
+  .checkRow input:focus{border-color:#ff1e3c;box-shadow:0 0 0 3px rgba(255,30,60,.22)}
+  .checkRow button{padding:12px 18px;border-radius:12px;cursor:pointer;font-weight:800;font-size:13px;color:#fff;
+    background:linear-gradient(120deg,#ff1e3c,#a8001c);border:1px solid #ff5c74}
+  #checkMsg{min-height:20px;margin-top:10px;font-size:13px;font-weight:700}
+  .foot{margin-top:18px;font-size:11px;color:#6d6d76;letter-spacing:1px;line-height:1.6}
+  .foot b{color:#ff5c74}
+  #toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);z-index:40;opacity:0;pointer-events:none;
+    background:rgba(12,12,15,.94);border:1px solid rgba(255,30,60,.7);color:#fff;font-size:13px;font-weight:700;
+    padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.7),0 0 18px rgba(255,20,55,.35);
+    transition:all .25s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast b{color:#ff5c74}
+</style>
+</head>
+<body>
+<div class="card glint">
+  <div class="logo">Edh<b>Xit</b></div>
+  <div class="tag">gerador de key</div>
+  <h1>🔑 Criar Key</h1>
+  <div class="sub">Gera uma key de 6 dígitos pra usar no painel.<br>Manda a key pra quem tu quiser deixar entrar.</div>
+
+  <div class="digits" id="digits">
+    <div class="d empty">_</div><div class="d empty">_</div><div class="d empty">_</div>
+    <div class="d empty">_</div><div class="d empty">_</div><div class="d empty">_</div>
+  </div>
+
+  <div class="qty">gerar
+    <button class="sel" data-q="1">1 key</button>
+    <button data-q="5">5 keys</button>
+    <button data-q="10">10 keys</button>
+  </div>
+
+  <button class="btn glint" id="genBtn">⚡ Gerar Key</button>
+  <div class="rowBtns">
+    <button class="ghost" id="copyBtn" disabled>📋 COPIAR</button>
+    <button class="ghost" id="txtBtn" disabled>⬇ BAIXAR .TXT</button>
+  </div>
+
+  <div class="hist">
+    <h2>Keys geradas <button id="clearBtn">limpar</button></h2>
+    <div id="histList"><div class="emptyHist">nenhuma key ainda — aperta em Gerar ⚡</div></div>
+  </div>
+
+  <div class="check">
+    <h2>Testar uma key</h2>
+    <div class="checkRow">
+      <input id="checkInput" inputmode="numeric" maxlength="6" placeholder="______">
+      <button id="checkBtn">Testar</button>
+    </div>
+    <div id="checkMsg"></div>
+  </div>
+
+  <div class="foot">a key funciona no <b>EdhXit</b> (html e apk)<br>não manda esse gerador pra quem não pode gerar key 😎</div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* Mesmo sistema do painel: 6 dígitos, o último é o verificador. */
+function checkDigit(d){ return (d[0]*7 + d[1]*3 + d[2]*9 + d[3]*5 + d[4]*11 + 4) % 10; }
+function gerarKey(){
+  const d = Array.from({length:5},()=>Math.floor(Math.random()*10));
+  d.push(checkDigit(d));
+  return d.join("");
+}
+function keyValida(k){
+  if(!/^\d{6}$/.test(k)) return false;
+  const d = k.split("").map(Number);
+  return checkDigit(d.slice(0,5)) === d[5];
+}
+
+const $ = s => document.querySelector(s);
+let qty = 1, ultima = "", historico = [];
+try{ historico = JSON.parse(localStorage.getItem("edhxit-keys")||"[]"); }catch(e){ historico = []; }
+
+document.querySelectorAll(".qty button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    qty = +b.dataset.q;
+    document.querySelectorAll(".qty button").forEach(x=>x.classList.toggle("sel",x===b));
+  });
+});
+
+function mostrarKey(k){
+  ultima = k;
+  [...document.querySelectorAll("#digits .d")].forEach((el,i)=>{
+    el.textContent = k[i]; el.classList.remove("empty","pop"); void el.offsetWidth;
+    el.style.animationDelay = (i*70)+"ms"; el.classList.add("pop");
+  });
+  $("#copyBtn").disabled = false;
+  $("#txtBtn").disabled = historico.length === 0;
+}
+function salvar(){ try{ localStorage.setItem("edhxit-keys", JSON.stringify(historico.slice(0,60))); }catch(e){} }
+function renderHist(){
+  const box = $("#histList");
+  if(!historico.length){ box.innerHTML = '<div class="emptyHist">nenhuma key ainda — aperta em Gerar ⚡</div>'; return; }
+  box.innerHTML = "";
+  for(const h of historico.slice(0,15)){
+    const div = document.createElement("div"); div.className = "hItem";
+    div.innerHTML = `<span class="k">${h.k}</span><span class="when">${h.when}</span><button>copiar</button>`;
+    div.querySelector("button").addEventListener("click",()=>copiar(h.k));
+    box.appendChild(div);
+  }
+  $("#txtBtn").disabled = false;
+}
+let toastTimer;
+function toast(html){
+  const t = $("#toast"); t.innerHTML = html; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"),1900);
+}
+async function copiar(txt){
+  try{ await navigator.clipboard.writeText(txt); toast("Key <b>"+txt+"</b> copiada 📋"); }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand("copy"); toast("Key <b>"+txt+"</b> copiada 📋"); }catch(_){ toast("copia na mão: <b>"+txt+"</b>"); }
+    ta.remove();
+  }
+}
+
+$("#genBtn").addEventListener("click",()=>{
+  const novas = [];
+  for(let i=0;i<qty;i++){
+    let k; do{ k = gerarKey(); }while(historico.some(h=>h.k===k) || novas.includes(k));
+    novas.push(k);
+  }
+  const when = new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  historico = novas.map(k=>({k,when})).concat(historico);
+  salvar(); renderHist(); mostrarKey(novas[0]);
+  if(navigator.vibrate) navigator.vibrate(35);
+  toast(qty===1 ? "Key gerada 🔥" : qty+" keys geradas 🔥");
+});
+$("#copyBtn").addEventListener("click",()=>{ if(ultima) copiar(ultima); });
+$("#txtBtn").addEventListener("click",()=>{
+  if(!historico.length) return;
+  const txt = "EdhXit — keys\n" + historico.map(h=>h.k+"  ("+h.when+")").join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt],{type:"text/plain"}));
+  a.download = "edhxit-keys.txt"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Baixou <b>edhxit-keys.txt</b> ⬇");
+});
+$("#clearBtn").addEventListener("click",()=>{
+  historico = []; salvar(); renderHist(); $("#txtBtn").disabled = true; toast("Histórico limpo 🧹");
+});
+
+const checkInput = $("#checkInput");
+checkInput.addEventListener("input",()=>{ checkInput.value = checkInput.value.replace(/\D/g,"").slice(0,6); $("#checkMsg").textContent=""; });
+function testar(){
+  const k = checkInput.value, msg = $("#checkMsg");
+  if(k.length < 6){ msg.style.color="#ffb3bf"; msg.textContent = "Digita os 6 dígitos 👀"; return; }
+  if(keyValida(k)){ msg.style.color="#2ee66b"; msg.textContent = "✅ Key válida — entra no painel!"; }
+  else{ msg.style.color="#ff5c74"; msg.textContent = "❌ Key inválida — não entra."; }
+}
+$("#checkBtn").addEventListener("click",testar);
+checkInput.addEventListener("keydown",e=>{ if(e.key==="Enter") testar(); });
+
+renderHist();
+if(historico.length) mostrarKey(historico[0].k);
+</script>
+</body>
+</html>
