@@ -32,7 +32,9 @@ python3 tools/make-icon.py
 echo "== cifrar payload (AES-256-GCM) =="
 mkdir -p "$OUT/tools"
 javac -encoding UTF-8 -d "$OUT/tools" tools/Encrypt.java
-java -cp "$OUT/tools" Encrypt "$PWD"
+java -cp "$OUT/tools" Encrypt "$PWD" index.html p.bin P
+java -cp "$OUT/tools" Encrypt "$PWD" ../edhxit-jogo/htmlapp/root/index.html g.bin G
+java -cp "$OUT/tools" Encrypt "$PWD" esp-jogo.html e.bin E
 if [ -f "$APP/assets/www/index.html" ]; then
   echo "ERRO: HTML puro nos assets" >&2; exit 1
 fi

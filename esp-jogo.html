@@ -1,0 +1,193 @@
+<!-- EdhXit ESP dentro do jogo do dono: so bots/offline, jogador real online nao mostra -->
+<style>
+#edhBtn{position:fixed;z-index:2147483100;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#3a3a42,#0a0a0c 68%);color:#fff;border:2px solid #ff1e3c;font:900 italic 17px system-ui,sans-serif;box-shadow:0 0 18px rgba(255,20,55,.55),0 6px 20px #000b;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center}
+#edhBtn b{color:#ff1e3c}
+#edhPanel{position:fixed;z-index:2147483150;width:248px;background:linear-gradient(170deg,rgba(30,30,36,.96),rgba(7,7,9,.97));border:1px solid rgba(255,30,60,.85);border-radius:18px;color:#fff;font-family:system-ui,sans-serif;padding:13px;box-shadow:0 0 30px rgba(255,20,55,.4),0 18px 44px #000c;display:none;box-sizing:border-box}
+#edhPanel h2{margin:0;font-size:18px;font-weight:900;font-style:italic}
+#edhPanel h2 b{color:#ff1e3c}
+#edhPanel .sub{font-size:10.5px;color:#9a9aa3;margin:3px 0 9px;font-weight:700;letter-spacing:1px}
+#edhPanel label{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid #26262e;margin:6px 0;font:700 14px system-ui,sans-serif;cursor:pointer}
+#edhPanel label .sw{margin-left:auto;width:42px;height:23px;border-radius:999px;background:#1c1c22;border:1px solid #33333d;position:relative;flex:none;transition:all .18s}
+#edhPanel label .sw::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:linear-gradient(180deg,#e8e8ee,#9a9aa5);transition:all .18s}
+#edhPanel label.on{border-color:rgba(255,30,60,.7);background:rgba(255,30,60,.08)}
+#edhPanel label.on .sw{background:linear-gradient(120deg,#ff1e3c,#a8001c);border-color:#ff5c74;box-shadow:0 0 12px rgba(255,20,55,.6)}
+#edhPanel label.on .sw::after{left:21px;background:#fff}
+#edhPanel label.prem{border-color:rgba(255,190,60,.5);color:#ffc23d}
+#edhPanel .premTag{margin-left:auto;font-size:9px;font-weight:900;letter-spacing:1px;color:#1a1204;background:linear-gradient(120deg,#ffd76a,#ffab1e);padding:3px 7px;border-radius:5px}
+#edhRange{padding:10px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid #26262e;margin:6px 0;font:700 13px system-ui,sans-serif}
+#edhRange .top{display:flex;justify-content:space-between;margin-bottom:8px}
+#edhRange .val{color:#ff5c74}
+#edhRange input{width:100%;accent-color:#ff1e3c}
+#edhToast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:2147483200;background:rgba(12,12,15,.95);border:1px solid rgba(255,30,60,.7);color:#fff;font:700 13px system-ui,sans-serif;padding:10px 17px;border-radius:999px;display:none;box-shadow:0 10px 30px #000b;white-space:nowrap}
+</style>
+<script>
+(function(){
+  var cfg={esp:1,box:1,line:1,dist:1,hp:1,name:1,range:300};
+  try{Object.assign(cfg,JSON.parse(localStorage.getItem('edhxit_esp')||'{}'))}catch(e){}
+  try{if(window.__EDH_CFG)Object.assign(cfg,window.__EDH_CFG)}catch(e){}
+  function save(){try{localStorage.setItem('edhxit_esp',JSON.stringify(cfg))}catch(e){}}
+
+  /* So bots/offline: com jogador real na partida o ESP desliga sozinho */
+  function strangers(){
+    try{
+      if(typeof rkR!=='undefined'&&rkR)return 1;
+      if(typeof cuS!=='undefined'&&cuS&&cuS.inMatch)return 1;
+      if(typeof onl!=='undefined'&&onl&&(typeof rcode==='undefined'||!rcode||rcode==='quick-1v1'))return 1;
+      if(typeof br!=='undefined'&&br&&typeof brB!=='undefined'&&brB.some(function(b){return b.net&&!b.ally}))return 1;
+    }catch(e){}
+    return 0;
+  }
+  function enemies(){
+    var L=[];
+    try{
+      if(typeof cs!=='undefined'&&cs){csB.forEach(function(b){if(b.t==1&&b.hp>0&&b.m&&!b.net)L.push({o:b.m,n:b.n||'Inimigo',hp:b.hp})})}
+      else if(typeof br!=='undefined'&&br){brB.forEach(function(b){if(b.hp>0&&!b.ally&&!b.net&&b.g)L.push({o:b.g,n:b.nm||'Bot',hp:b.hp})})}
+      else if(typeof bot!=='undefined'&&bot&&bot.parent&&typeof bhp!=='undefined'&&bhp>0){L.push({o:bot,n:'Inimigo',hp:bhp})}
+    }catch(e){}
+    return L;
+  }
+
+  var cv=null,ctx=null,raf=0;
+  function out(x,y,W,H){return x<-90||x>W+90||y<-90||y>H+90}
+  function draw(){
+    raf=0;
+    if(!cfg.esp){if(cv){cv.remove();cv=null;ctx=null}return}
+    raf=requestAnimationFrame(draw);
+    try{
+      if(!cv){
+        cv=document.createElement('canvas');
+        cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483000';
+        document.body.appendChild(cv);ctx=cv.getContext('2d');
+      }
+      var W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
+      if(cv.width!=Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+      if(document.body.dataset.m!='match'||strangers())return;
+      enemies().forEach(function(e){
+        var v1=new T.Vector3(),v2=new T.Vector3();
+        e.o.getWorldPosition(v1);v2.copy(v1);v1.y+=1.95;
+        var dist=Math.round(v2.distanceTo(pl.position));
+        if(dist>cfg.range)return;
+        v1.project(cam);v2.project(cam);
+        if(v1.z>1||v2.z>1)return;
+        var hx=(v1.x*.5+.5)*W,hy=(-v1.y*.5+.5)*H,fx=(v2.x*.5+.5)*W,fy=(-v2.y*.5+.5)*H;
+        if(out(hx,hy,W,H)&&out(fx,fy,W,H))return;
+        var h=Math.max(24,fy-hy),w=h*.45,cx=(hx+fx)/2;
+        var pct=Math.max(0,Math.min(1,e.hp/100));
+        if(cfg.line){
+          ctx.beginPath();ctx.moveTo(W/2,H);ctx.lineTo(cx,fy);
+          ctx.strokeStyle='rgba(255,30,60,.5)';ctx.lineWidth=1.5;ctx.stroke();
+        }
+        if(cfg.box){
+          ctx.strokeStyle='#ff1e3c';ctx.lineWidth=2;
+          ctx.shadowColor='rgba(255,20,55,.8)';ctx.shadowBlur=6;
+          ctx.strokeRect(cx-w/2,hy,w,h);ctx.shadowBlur=0;
+        }
+        if(cfg.hp){
+          ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(cx-w/2,hy-9,w,5);
+          ctx.fillStyle=pct>.5?'#2ee66b':pct>.25?'#ffc23d':'#ff1e3c';
+          ctx.fillRect(cx-w/2,hy-9,w*pct,5);
+        }
+        var parts=[];
+        if(cfg.name)parts.push(e.n);
+        if(cfg.hp)parts.push(Math.round(e.hp)+' HP');
+        if(cfg.dist)parts.push(dist+'m');
+        if(parts.length){
+          var tx=parts.join(' · ');
+          ctx.font='bold 13px system-ui,sans-serif';ctx.textAlign='center';
+          ctx.lineWidth=3;ctx.strokeStyle='#000';
+          ctx.strokeText(tx,cx,hy-14);ctx.fillStyle='#fff';ctx.fillText(tx,cx,hy-14);
+        }
+      });
+    }catch(e){}
+  }
+  function kick(){if(cfg.esp&&!raf)raf=requestAnimationFrame(draw)}
+
+  var toastEl=null,toastTimer=0;
+  function toast(msg){
+    if(!toastEl){toastEl=document.createElement('div');toastEl.id='edhToast';document.body.appendChild(toastEl)}
+    toastEl.textContent=msg;toastEl.style.display='block';
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.style.display='none'},2100);
+  }
+
+  function start(){
+    if(document.getElementById('edhBtn'))return;
+    var btn=document.createElement('button');btn.id='edhBtn';btn.innerHTML='E<b>X</b>';
+    var pos={x:14,y:110};
+    try{Object.assign(pos,JSON.parse(localStorage.getItem('edhxit_pos')||'{}'))}catch(e){}
+    function place(){
+      pos.x=Math.max(0,Math.min(innerWidth-58,pos.x));
+      pos.y=Math.max(0,Math.min(innerHeight-58,pos.y));
+      btn.style.left=pos.x+'px';btn.style.top=pos.y+'px';
+    }
+    place();document.body.appendChild(btn);
+
+    var panel=document.createElement('div');panel.id='edhPanel';
+    var rows=[['esp','ESP'],['box','Caixa'],['line','Linha'],['hp','Vida'],['dist','Distância'],['name','Nome']];
+    panel.innerHTML='<h2>Edh<b>Xit</b></h2><div class="sub">ESP FUNCIONANDO · SÓ BOTS</div>'
+      +rows.map(function(r){return '<label data-k="'+r[0]+'">'+r[1]+'<span class="sw"></span></label>'}).join('')
+      +'<div id="edhRange"><div class="top"><span>Alcance</span><span class="val"></span></div>'
+      +'<input type="range" min="50" max="500" step="10"></div>'
+      +'<label class="prem" id="edhPrem">Aimbot<span class="premTag">PREMIUM R$ 0,01</span></label>';
+    document.body.appendChild(panel);
+
+    var range=panel.querySelector('#edhRange input'),rangeVal=panel.querySelector('#edhRange .val');
+    range.value=cfg.range;rangeVal.textContent=cfg.range+'m';
+    range.addEventListener('input',function(){
+      cfg.range=+range.value;rangeVal.textContent=cfg.range+'m';save();
+    });
+
+    function paint(){
+      rows.forEach(function(r){
+        panel.querySelector('label[data-k="'+r[0]+'"]').classList.toggle('on',!!cfg[r[0]]);
+      });
+      btn.style.borderColor=cfg.esp?'#2ee66b':'#ff1e3c';
+    }
+    rows.forEach(function(r){
+      panel.querySelector('label[data-k="'+r[0]+'"]').addEventListener('click',function(){
+        cfg[r[0]]=cfg[r[0]]?0:1;save();paint();kick();
+        toast(r[1]+(cfg[r[0]]?' ativado':' desativado'));
+      });
+    });
+    panel.querySelector('#edhPrem').addEventListener('click',function(){
+      toast('Aimbot é Premium: R$ 0,01 no app EdhXit');
+    });
+    paint();kick();
+
+    var open=false;
+    function toggle(){
+      open=!open;panel.style.display=open?'block':'none';
+      if(open){
+        var pw=248,ph=panel.offsetHeight||430;
+        var x=pos.x+66;if(x+pw>innerWidth)x=pos.x-pw-8;
+        panel.style.left=Math.max(8,x)+'px';
+        panel.style.top=Math.max(8,Math.min(innerHeight-ph-8,pos.y))+'px';
+      }
+    }
+    var drag=null;
+    btn.addEventListener('pointerdown',function(e){
+      drag={sx:e.clientX,sy:e.clientY,ox:pos.x,oy:pos.y,moved:false};
+      try{btn.setPointerCapture(e.pointerId)}catch(_){}
+    });
+    btn.addEventListener('pointermove',function(e){
+      if(!drag)return;
+      var dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+      if(Math.abs(dx)+Math.abs(dy)>8)drag.moved=true;
+      if(drag.moved){pos.x=drag.ox+dx;pos.y=drag.oy+dy;place()}
+    });
+    btn.addEventListener('pointerup',function(){
+      if(!drag)return;
+      if(drag.moved){try{localStorage.setItem('edhxit_pos',JSON.stringify(pos))}catch(e){}}
+      else toggle();
+      drag=null;
+    });
+    addEventListener('resize',place);
+  }
+  /* quem manda e o painel sobreposto do EdhXit: sem painel dentro do jogo */
+  addEventListener('edh-cfg',function(ev){
+    try{Object.assign(cfg,ev.detail||{})}catch(e){}
+    save();kick();
+  });
+  kick();
+})();
+</script>

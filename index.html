@@ -329,14 +329,17 @@
 
     <button class="btn glint startBtn" id="startBtn">
       <svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
-      Iniciar e abrir o jogo
+      Iniciar e injetar no jogo
+    </button>
+    <button class="btn ghost" id="externalBtn">
+      Abrir jogo externo com overlay
     </button>
     <button class="btn ghost" id="previewBtn">
       <svg class="ic" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
       Ver o painel aqui mesmo
     </button>
 
-    <div class="homeFoot">o botão <b>EX</b> fica por cima do teu jogo<br>EdhXit v2.1</div>
+    <div class="homeFoot">o <b>EdhXit</b> injeta o ESP no teu jogo<br>EdhXit v3.0</div>
   </div>
 </div>
 
@@ -349,7 +352,7 @@
       <div class="pLogo">E<b>X</b></div>
       <div>
         <div class="pName">Edh<b>Xit</b></div>
-        <div class="pVer">v2.1 • <i>● online</i> • <span id="pTime">60:00</span></div>
+        <div class="pVer">v3.0 • <i>● online</i> • <span id="pTime">60:00</span></div>
       </div>
       <button class="pClose" id="pClose" aria-label="fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -572,7 +575,19 @@ addEventListener("focus", atualizarOverlayCard);
 
 $("#startBtn").addEventListener("click", () => {
   if(!sessaoValida()){ fecharSessao("Sua key acabou. Coloca outra."); return; }
-  if(!native){ mostrarPrevia(); toast("No APK isso abre o jogo com o <b>EX</b> por cima"); return; }
+  if(!native){ mostrarPrevia(); toast("No APK o <b>EdhXit</b> injeta o ESP no jogo"); return; }
+  salvarEsp();
+  const ri = native.startInjected();
+  if(ri === "sem-permissao"){
+    toast("Falta permitir <b>sobrepor outros apps</b> pro painel ligar o ESP");
+    native.requestOverlay();
+  }else{
+    toast("<b>EdhXit</b> injetando — liga o ESP no botão EX");
+  }
+});
+$("#externalBtn").addEventListener("click", () => {
+  if(!sessaoValida()){ fecharSessao("Sua key acabou. Coloca outra."); return; }
+  if(!native){ mostrarPrevia(); return; }
   const r = native.startHack();
   if(r === "sem-permissao"){
     toast("Falta permitir <b>sobrepor outros apps</b>");
@@ -614,12 +629,13 @@ const PAGES = {
     {t:"sl",nm:"Suavidade",min:0,max:100,val:35,un:"%"}
   ],
   esp:[
-    {t:"sw",ic:"caixa",nm:"ESP Caixa",ds:"caixa em volta do player"},
-    {t:"sw",ic:"linha",nm:"ESP Linha",ds:"linha até o player"},
-    {t:"sw",ic:"vida",nm:"ESP Vida",ds:"barra de vida"},
-    {t:"sw",ic:"dist",nm:"ESP Distância",ds:"metros até o alvo"},
-    {t:"sw",ic:"nome",nm:"ESP Nome",ds:"nick do player",prem:true},
-    {t:"sl",nm:"Alcance do ESP",min:50,max:500,val:300,un:"m"}
+    {t:"sw",k:"esp",ic:"caixa",nm:"ESP",ds:"liga o xit injetado"},
+    {t:"sw",k:"box",ic:"caixa",nm:"ESP Caixa",ds:"caixa em volta do bot"},
+    {t:"sw",k:"line",ic:"linha",nm:"ESP Linha",ds:"linha até o bot"},
+    {t:"sw",k:"hp",ic:"vida",nm:"ESP Vida",ds:"barra de vida"},
+    {t:"sw",k:"dist",ic:"dist",nm:"ESP Distância",ds:"metros até o bot"},
+    {t:"sw",k:"name",ic:"nome",nm:"ESP Nome",ds:"nick do bot"},
+    {t:"sl",k:"range",nm:"Alcance do ESP",min:50,max:500,val:300,un:"m"}
   ],
   misc:[
     {t:"sw",ic:"recoil",nm:"No Recoil",ds:"arma sem tremer",prem:true},
@@ -629,6 +645,14 @@ const PAGES = {
     {t:"sl",nm:"Velocidade do Jogo",min:1,max:10,val:3,un:"x"}
   ]
 };
+/* config do ESP: o painel manda, o app injeta com isso */
+const espCfg = {esp:1,box:1,line:1,hp:1,dist:1,name:1,range:300};
+try{ Object.assign(espCfg, JSON.parse(localStorage.getItem("edhxit-esp-cfg") || "{}")); }catch(e){}
+function salvarEsp(){
+  try{ localStorage.setItem("edhxit-esp-cfg", JSON.stringify(espCfg)); }catch(e){}
+  if(native && native.setEspConfig) native.setEspConfig(JSON.stringify(espCfg));
+}
+salvarEsp();
 for(const [page, items] of Object.entries(PAGES)){
   const box = $("#page-" + page);
   for(const it of items){
@@ -645,9 +669,11 @@ for(const [page, items] of Object.entries(PAGES)){
         row.addEventListener("click", abrirPremium);
       }else{
         const sw = row.querySelector(".sw");
+        if(it.k && espCfg[it.k]){ sw.classList.add("on"); sw.setAttribute("aria-checked","true"); }
         sw.addEventListener("click", () => {
           sw.classList.toggle("on");
           sw.setAttribute("aria-checked", sw.classList.contains("on"));
+          if(it.k){ espCfg[it.k] = sw.classList.contains("on") ? 1 : 0; salvarEsp(); }
           if(navigator.vibrate) navigator.vibrate(18);
           toast(`<b>${it.nm}</b> ${sw.classList.contains("on") ? "ativado" : "desativado"}`);
         });
@@ -659,7 +685,11 @@ for(const [page, items] of Object.entries(PAGES)){
         <input type="range" min="${it.min}" max="${it.max}" value="${it.val}">`;
       const rg = row.querySelector("input"), val = row.querySelector(".val");
       const paint = () => rg.style.setProperty("--p", ((rg.value - it.min) / (it.max - it.min) * 100) + "%");
-      rg.addEventListener("input", () => { val.textContent = rg.value + it.un; paint(); });
+      if(it.k && espCfg[it.k]){ rg.value = espCfg[it.k]; val.textContent = rg.value + it.un; }
+      rg.addEventListener("input", () => {
+        val.textContent = rg.value + it.un; paint();
+        if(it.k){ espCfg[it.k] = +rg.value; salvarEsp(); }
+      });
       paint();
       box.appendChild(row);
     }
